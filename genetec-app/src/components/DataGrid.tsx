@@ -6,6 +6,8 @@ import Pagination from "./Pagination";
 
 type DataGridProps = {
   data: EventRecord[];
+  loading?: boolean;
+  error?: string | null;
 };
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -19,10 +21,12 @@ const columnData: Column[] =
 ];
 
 type SortState = {
-  accessor: ColumnKey;
+   accessor: ColumnKey;
+   loading?: boolean;
+   error?: string | null;
 } | null;
 
-const DataGrid = ({ data }: DataGridProps ) =>
+const DataGrid = ({ data, loading, error }: DataGridProps ) =>
 {
    const [columns, setColumns] = useState<Column[]>(columnData);
    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -61,12 +65,16 @@ const DataGrid = ({ data }: DataGridProps ) =>
       );
    }
 
-const onSortData = (accessor: ColumnKey) => {
-   setSort((current) =>
-      current?.accessor === accessor ? null : { accessor },
-   );
-   setCurrentPage(1);
-};
+   const onSortData = (accessor: ColumnKey) => {
+      setSort((current) =>
+         current?.accessor === accessor ? null : { accessor },
+      );
+      setCurrentPage(1);
+   };
+
+   if (loading) return <p role="status">Loading events...</p>;
+   if (error) return <p role="alert">{error}</p>;
+   if (data.length === 0) return <p>No events to display.</p>;
 
    return (
       <>

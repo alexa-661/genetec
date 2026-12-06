@@ -5,9 +5,7 @@ const initialEvents = generateMockData(200);
 
 const App = () =>
 {
-  console.dir(initialEvents);
-
-  return <DataGrid data={initialEvents} />;
+  return <DataGrid data={initialEvents} loading={false} error={null} />;
 }
 
 export default App;
