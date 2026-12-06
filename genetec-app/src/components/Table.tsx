@@ -1,33 +1,13 @@
-import { useState } from "react";
 import { type EventRecord, type ColumnKey, type Column }  from "../types/global";
 
 type DataGridProps = {
   data: EventRecord[];
   columns: Column[];
+   onSortData: (accessor: ColumnKey) => void;
 };
 
-const Table = ({ data, columns }: DataGridProps ) =>
+const Table = ({ data, columns, onSortData }: DataGridProps ) =>
 {
-   const [sortedData, setSortedData] = useState(data);
-
-   const onSortData = (columnKey: ColumnKey) =>
-   {
-      const sorted = [...sortedData].sort((a, b) =>
-      { 
-         switch (columnKey) {
-            case "title":
-               return a.title.localeCompare(b.title);
-            case "date":
-               return a.date.getTime() - b.date.getTime();
-            case "description":
-               return a.description.localeCompare(b.description);
-            default:
-               return 0;
-         }
-      }); 
-      setSortedData(sorted);
-   }
-
    return (
       <table>
       <thead>
@@ -44,7 +24,7 @@ const Table = ({ data, columns }: DataGridProps ) =>
       </thead>
       <tbody>
       {
-         sortedData.map((event) => (
+         data.map((event) => (
             <tr key={event.id}>
                {columns.filter((column) => (column.visible)).map((column) => {
                   const value = event[column.accessor];

@@ -1,11 +1,15 @@
-import { useState } from "react";
-import { type Column, type EventRecord } from "../types/global";
+import { useMemo, useState } from "react";
+import { type Column, type ColumnKey, type EventRecord } from "../types/global";
 import VisibilityDetails from "./VisibilityDetails";
 import Table from "./Table";
+import Pagination from "./Pagination";
 
 type DataGridProps = {
   data: EventRecord[];
 };
+
+const DEFAULT_PAGE_SIZE = 10;
+
 
 const columnData: Column[] =
 [
@@ -14,9 +18,38 @@ const columnData: Column[] =
   { accessor: "description", label: "Description", visible: true },
 ];
 
+type SortState = {
+  accessor: ColumnKey;
+} | null;
+
 const DataGrid = ({ data }: DataGridProps ) =>
 {
    const [columns, setColumns] = useState<Column[]>(columnData);
+   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+   const [currentPage, setCurrentPage] = useState(1);
+   const [sort, setSort] = useState<SortState>(null);
+
+   const sortedData = useMemo(() => {
+      const sorted = [...data].sort((a, b) =>
+      { 
+         switch (sort?.accessor)
+         {
+            case "title":
+               return a.title.localeCompare(b.title);
+            case "date":
+               return a.date.getTime() - b.date.getTime();
+            case "description":
+               return a.description.localeCompare(b.description);
+            default:
+               return 0;
+         }
+      });
+      return sorted;
+   }, [data, sort]);
+
+   const paginatedData = useMemo(() => {
+      return sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+   }, [sortedData, currentPage, pageSize]);
 
    const setIsColumnVisible = (accessor: string, visible: boolean) =>
    {
@@ -28,10 +61,18 @@ const DataGrid = ({ data }: DataGridProps ) =>
       );
    }
 
+const onSortData = (accessor: ColumnKey) => {
+   setSort((current) =>
+      current?.accessor === accessor ? null : { accessor },
+   );
+   setCurrentPage(1);
+};
+
    return (
       <>
          <VisibilityDetails columns={columns} setIsColumnVisible={setIsColumnVisible} />
-         <Table data={data} columns={columns} />
+         <Table data={paginatedData} columns={columns} onSortData={onSortData} />
+         <Pagination currentPage={currentPage} totalItems={data.length} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
       </>
    )
 };
