@@ -26,7 +26,7 @@ type SortState = {
    error?: string | null;
 } | null;
 
-const DataGrid = ({ data, loading, error }: DataGridProps ) =>
+const DataGrid = ({ data, loading = false, error = null }: DataGridProps ) =>
 {
    const [columns, setColumns] = useState<Column[]>(columnData);
    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
