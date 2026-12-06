@@ -5,3 +5,11 @@ export type EventRecord =
   date: Date;
   description: string;
 };
+
+export type ColumnKey = Exclude<keyof EventRecord, "id">;
+
+export type Column = {
+  accessor: ColumnKey;
+  label: string;
+  visible: boolean;
+};
