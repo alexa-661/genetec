@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { type EventRecord }  from "../types/global";
 
 type DataGridProps = {
@@ -19,21 +20,43 @@ const columns = [
 
 const DataGrid = ({ data }: DataGridProps ) =>
 {
-   
+   const [sortedData, setSortedData] = useState(data);
+
+   const onSortData = (columnKey: ColumnKey) =>
+   {
+      const sorted = [...sortedData].sort((a, b) =>
+      { 
+         switch (columnKey) {
+            case "title":
+               return a.title.localeCompare(b.title);
+            case "date":
+               return a.date.getTime() - b.date.getTime();
+            case "description":
+               return a.description.localeCompare(b.description);
+            default:
+               return 0;
+         }
+      }); 
+      setSortedData(sorted);
+   }
+
    return (
       <table>
       <thead>
          <tr>
             {columns.map((column) => (
                <th key={column.accessor}>
-                  {column.label}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
+                     <span>{column.label}</span>
+                     <button onClick={() => onSortData(column.accessor)}>Sort</button>
+                  </div>
                </th>
             ))}
          </tr>
       </thead>
       <tbody>
       {
-         data.map((event) => (
+         sortedData.map((event) => (
             <tr key={event.id}>
                {columns.map((column) => {
                   const value = event[column.accessor];
