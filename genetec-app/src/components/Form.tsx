@@ -1,0 +1,188 @@
+import { useState } from "react";
+import type { EventRecord } from "../types/global";
+import { faker } from "@faker-js/faker";
+
+type FormGridProps = {
+  data: EventRecord[];
+};
+
+const isValidDateTime = (dateTime: string) =>
+{
+   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dateTime))
+   {
+      return false;
+   }
+
+  const eventDate = new Date(dateTime);
+  return dateTime !== "" && !isNaN(eventDate.getTime());
+};
+
+const Form = ({ data } : FormGridProps) => {
+   const [title, setTitle] = useState('');
+   const [titleIsInvalid, setTitleIsInvalid] = useState(false);
+   const [dateTime, setDateTime] = useState('');
+   const [dateIsInvalid, setDateIsInvalid] = useState(false);
+   const [description, setDescription] = useState('');
+   const [descriptionIsInvalid, setDescriptionIsInvalid] = useState(false);
+   const [warningMessage, setWarningMessage] = useState('');
+   const [submissionSuccess, setSubmissionSuccess] = useState(false);
+
+   const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+   {
+      setTitle(event.target.value);
+      setTitleIsInvalid(false);
+      setSubmissionSuccess(false);
+   }
+
+   const handleDateChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+   {
+      console.log('the date is' + event.target.value);
+      setDateTime(event.target.value);
+      setDateIsInvalid(false);
+      setSubmissionSuccess(false);
+   }  
+
+   const handleDescriptionChange = (event: React.ChangeEvent<HTMLTextAreaElement>) =>
+   {
+      setDescription(event.target.value);
+      setDescriptionIsInvalid(false);
+      setSubmissionSuccess(false);
+   }
+
+   const onSubmitHandler = async (event: React.FormEvent<HTMLFormElement>) =>
+   {
+      event.preventDefault();
+
+      const titleIsInvalid = !/^[a-zA-Z\s]+$/.test(title.trim());
+      const dateIsInvalid = !isValidDateTime(dateTime);
+      const descriptionIsInvalid = !/^[a-zA-Z0-9\s.,!?"'-]+$/.test(description.trim());
+
+      setTitleIsInvalid(titleIsInvalid);
+      setDateIsInvalid(dateIsInvalid);
+      setDescriptionIsInvalid(descriptionIsInvalid);
+
+      if (titleIsInvalid)
+      {
+         setWarningMessage(title.trim() ? 'The title can only contain letters and spaces.' : 'Please enter your title.');
+      }
+      else if (dateIsInvalid)
+      {
+         setWarningMessage('Please enter a valid date and time.');
+      }
+      else if (descriptionIsInvalid)
+      {
+         setWarningMessage(description.trim() ? 'The description can only contain letters, numbers, spaces, and basic punctuation.' : 'Please enter a description.');
+      }
+      else
+      {
+         setSubmissionSuccess(true);
+         setWarningMessage('');
+         data.push({
+            id: faker.string.uuid(),
+            title,
+            description,
+            date: new Date(dateTime)
+         });
+      }
+   };
+
+   return (
+      <div>
+         <h2 style={{textAlign: 'left'}}>Submit a New Event</h2>
+         <form
+            noValidate
+            onSubmit={onSubmitHandler}
+            style={{
+               display: 'grid',
+               gridTemplateColumns: '7rem minmax(0, 1fr)',
+               gap: '1rem',
+               maxWidth: '40rem',
+               textAlign: 'left',
+               margin: '0 auto',
+            }}
+         >
+            <label htmlFor="title" style={{marginRight: '1rem'}}>title:</label>
+            <input
+               type="text"
+               id="title"
+               title="title"
+               required
+               onChange={handleNameChange}
+               value={title}
+               aria-invalid={titleIsInvalid}
+               style={
+                  {
+                     color: titleIsInvalid ? "red" : undefined,
+                     borderColor: titleIsInvalid ? "red" : undefined
+                  }
+               }
+            />
+            <label htmlFor="date" style={{marginRight: '1rem'}}>date:</label>
+            <input
+               type="datetime-local"
+               id="date"
+               value={dateTime}
+               required
+               onChange={handleDateChange}
+               aria-invalid={dateIsInvalid}
+               style={
+                  {
+                     color: dateIsInvalid ? "red" : undefined,
+                     borderColor: dateIsInvalid ? "red" : undefined
+                  }
+               }
+            />
+            <label htmlFor="description" style={{marginRight: '1rem'}}>description:</label>
+            <textarea
+               id="description"
+               title="description"
+               required
+               rows={6}
+               onChange={handleDescriptionChange}
+               value={description}
+               aria-invalid={descriptionIsInvalid}
+               style={
+                  {
+                     color: descriptionIsInvalid ? "red" : undefined,
+                     borderColor: descriptionIsInvalid ? "red" : undefined
+                  }
+               }
+            ></textarea>
+            <input
+               type="submit"
+               value="Send"
+               style={{ gridColumn: '2', justifySelf: 'end' }}
+            />
+            <div
+               role="status"
+               aria-live="polite"
+               style={{
+                  gridColumn: '1 / -1',
+                  minHeight: '1.25rem',
+                  color: 'red',
+                  textAlign: 'right',
+                  fontSize: '0.875rem',
+                  display: warningMessage ? 'block' : 'none',
+               }}
+            >
+               {warningMessage}
+            </div>
+            <div
+               role="status"
+               style={{
+                  gridColumn: '1 / -1',
+                  minHeight: '1.25rem',
+                  color: 'green',
+                  textAlign: 'right',
+                  fontSize: '0.875rem',
+                  display: submissionSuccess ? 'block' : 'none',
+               }}
+            >
+               Your event has been accepted.
+            </div>
+         </form>
+      </div>
+   )
+};
+
+export default Form;
