@@ -3,7 +3,8 @@ import type { EventRecord } from "../types/global";
 import { faker } from "@faker-js/faker";
 
 type FormGridProps = {
-  data: EventRecord[];
+  onSave: (event: EventRecord) => boolean;
+  onCancel: () => void;
 };
 
 const isValidDateTime = (dateTime: string) =>
@@ -17,7 +18,7 @@ const isValidDateTime = (dateTime: string) =>
   return dateTime !== "" && !isNaN(eventDate.getTime());
 };
 
-const Form = ({ data } : FormGridProps) => {
+const Form = ({ onSave, onCancel } : FormGridProps) => {
    const titleRef = useRef<HTMLInputElement>(null);
    const dateTimeRef = useRef<HTMLInputElement>(null);
    const descriptionRef = useRef<HTMLTextAreaElement>(null);
@@ -82,14 +83,27 @@ const Form = ({ data } : FormGridProps) => {
       }
       else
       {
-         setSubmissionSuccess(true);
-         setWarningMessage('');
-         data.push({
+
+         const saved = onSave({
             id: faker.string.uuid(),
             title,
             description,
             date: new Date(dateTime)
          });
+
+         if (!saved)
+         {
+            setSubmissionSuccess(false);
+            setWarningMessage("An event with this title and date/time already exists.");
+         }
+         else
+         {
+            setSubmissionSuccess(true);
+            setWarningMessage('');
+            setTitle('');
+            setDescription('');
+            setDateTime('');
+         }
       }
    };
 
@@ -158,11 +172,16 @@ const Form = ({ data } : FormGridProps) => {
                   }
                }
             ></textarea>
-            <input
-               type="submit"
-               value="Send"
-               style={{ gridColumn: '2', justifySelf: 'end' }}
-            />
+            <div
+               style={{ gridColumn: "2", display: "flex", justifyContent: "flex-end", gap: "0.75rem"}}
+            >
+               <button type="button" onClick={onCancel}>
+                  Cancel
+               </button>
+               <button type="submit">
+                  Send
+               </button>
+            </div>
             <div
                role="status"
                aria-live="polite"
