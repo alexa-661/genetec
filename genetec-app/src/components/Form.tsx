@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { EventRecord } from "../types/global";
 import { faker } from "@faker-js/faker";
 
@@ -18,6 +18,10 @@ const isValidDateTime = (dateTime: string) =>
 };
 
 const Form = ({ data } : FormGridProps) => {
+   const titleRef = useRef<HTMLInputElement>(null);
+   const dateTimeRef = useRef<HTMLInputElement>(null);
+   const descriptionRef = useRef<HTMLTextAreaElement>(null);
+
    const [title, setTitle] = useState('');
    const [titleIsInvalid, setTitleIsInvalid] = useState(false);
    const [dateTime, setDateTime] = useState('');
@@ -64,14 +68,17 @@ const Form = ({ data } : FormGridProps) => {
       if (titleIsInvalid)
       {
          setWarningMessage(title.trim() ? 'The title can only contain letters and spaces.' : 'Please enter your title.');
+         titleRef.current?.focus();
       }
       else if (dateIsInvalid)
       {
          setWarningMessage('Please enter a valid date and time.');
+         dateTimeRef.current?.focus();
       }
       else if (descriptionIsInvalid)
       {
          setWarningMessage(description.trim() ? 'The description can only contain letters, numbers, spaces, and basic punctuation.' : 'Please enter a description.');
+         descriptionRef.current?.focus();
       }
       else
       {
@@ -103,6 +110,7 @@ const Form = ({ data } : FormGridProps) => {
          >
             <label htmlFor="title" style={{marginRight: '1rem'}}>title:</label>
             <input
+               ref={titleRef}
                type="text"
                id="title"
                title="title"
@@ -119,6 +127,7 @@ const Form = ({ data } : FormGridProps) => {
             />
             <label htmlFor="date" style={{marginRight: '1rem'}}>date:</label>
             <input
+               ref={dateTimeRef}
                type="datetime-local"
                id="date"
                value={dateTime}
@@ -134,6 +143,7 @@ const Form = ({ data } : FormGridProps) => {
             />
             <label htmlFor="description" style={{marginRight: '1rem'}}>description:</label>
             <textarea
+               ref={descriptionRef}
                id="description"
                title="description"
                required
