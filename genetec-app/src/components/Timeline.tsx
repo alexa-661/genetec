@@ -78,28 +78,54 @@ const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
       setAnnouncement(`Focused on event ${index + 1} of ${currentEvents.length} for ${currentDay[0]}`);
    }
 
+   const handlePrevButtonClick = () =>
+   {
+      setDayIndex(Math.max(0, dayIndex - 1));
+      setEventIndex(0);
+   }
+
+   const handleNextButtonClick = () =>
+   {
+      setDayIndex(Math.min(eventsByDay.size - 1, dayIndex + 1));
+      setEventIndex(0);
+   }
+
 
    //show 7 days of events in one timeline row (7 columns)
    return (
       <>
-         <div style={{ display: "flex", flexDirection: "row", gap: "1rem" }}>
-            <div style={{  textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px" }}>
-               <h2>{dayKey(currentEvents[0].date)}</h2>
-               {currentEvents.map((event, index) => (
-                  <Event
-                     ref={(node) => {
-                        eventRefs.current[index] = node;
-                     }}
-                     key={event.id}
-                     title={event.title}
-                     date={event.date}
-                     details={event.description}
-                     eventIndex={index}
-                     onKeyDown={handleOnKeyDown}
-                     onFocus={handleOnFocus}
-                     tabIndex={index === eventIndex ? 0 : -1} />
-               ))}
+         <div style={{ display: "flex", alignItems: "center", gap: "1rem", width: "100%"}}>
+            <button
+               onClick={handlePrevButtonClick}
+               disabled={dayIndex === 0}
+               >
+               Prev
+            </button>
+            <div style={{ display: "flex", flex: "0 1 70vw" , maxWidth: "48rem", minWidth: 0 }}>
+               <div style={{  textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}>
+                  <h2>{dayKey(currentEvents[0].date)}</h2>
+                  {currentEvents.map((event, index) => (
+                     <Event
+                        ref={(node) => {
+                           eventRefs.current[index] = node;
+                        }}
+                        key={event.id}
+                        title={event.title}
+                        date={event.date}
+                        details={event.description}
+                        eventIndex={index}
+                        onKeyDown={handleOnKeyDown}
+                        onFocus={handleOnFocus}
+                        tabIndex={index === eventIndex ? 0 : -1} />
+                  ))}
+               </div>
             </div>
+            <button
+               onClick={handleNextButtonClick}
+               disabled={dayIndex === eventsByDay.size - 1}
+            >
+               Next
+            </button>
          </div>
          <div className="sr-only" aria-live="polite" aria-atomic="true">
             {announcement}
