@@ -7,8 +7,8 @@ const initialEvents = generateMockData(200);
 const App = () =>
 {
   return <>
-    <DataGrid data={initialEvents} />;
-    <Timeline data={initialEvents} />;
+    <Timeline data={initialEvents} />
+    <DataGrid data={initialEvents} />
   </>
 }
 

@@ -1,14 +1,16 @@
 
 type EventGridProps = {
+   ref: (node: HTMLElement | null) => void;
    title: string;
    date: Date;
    details?: string;
+   eventIndex: number;
    tabIndex: number;
-   onKeyDown: (event: React.KeyboardEvent<HTMLDetailsElement>) => void;
-   onFocus: (event: React.FocusEvent<HTMLDetailsElement>) => void;
+   onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => void;
+   onFocus: (index: number) => void;
 };
 
-const Event = ({title, date, details, tabIndex, onKeyDown, onFocus}: EventGridProps) =>
+const Event = ({ ref, title, date, details, eventIndex, tabIndex, onKeyDown, onFocus }: EventGridProps) =>
 {
    const hours = date.getHours();
    const minutes = date.getMinutes();
@@ -16,9 +18,13 @@ const Event = ({title, date, details, tabIndex, onKeyDown, onFocus}: EventGridPr
 
    return (
       <div>
-    
-          <details className="event-details" tabIndex={tabIndex} onKeyDown={onKeyDown} onFocus={onFocus}>
-            <summary>
+          <details>
+            <summary
+               ref={ref}
+               tabIndex={tabIndex}
+               onKeyDown={onKeyDown}
+               onFocus={() => onFocus(eventIndex)}
+            >
                <span>{hours}:{minutes}:{seconds} - </span>
                <span>{title}</span>
             </summary>

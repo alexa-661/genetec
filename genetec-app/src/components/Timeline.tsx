@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { EventRecord } from "../types/global";
 import Event from "./Event";
 
@@ -14,9 +14,16 @@ const dayKey = (date: Date) =>
 
 const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
 {
+   const eventRefs = useRef<(HTMLElement | null)[]>([]);
    const sortedData = useMemo(() => [...data].sort((a, b) => a.date.getTime() - b.date.getTime()), [data]);
    const [dayIndex, setDayIndex] = useState(0);
    const [eventIndex, setEventIndex] = useState(0);
+
+   useEffect(() =>
+   {
+      eventRefs.current[0]?.focus()
+   }, [dayIndex])
+   
    if (loading) return <p role="status">Loading events...</p>;
    if (error) return <p role="alert">{error}</p>;
    if (data.length === 0) return <p>No events to display.</p>;
@@ -29,30 +36,44 @@ const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
       eventsByDay.set(key, [...(eventsByDay.get(key) || []), event]);
    }
 
-   const handleOnKeyDown = (e: React.KeyboardEvent<HTMLDetailsElement>) =>
+   const days = [...eventsByDay.entries()];
+   const currentDay = days[dayIndex];
+   const currentEvents = currentDay?.[1] ?? [];
+
+   const handleOnKeyDown = (e: React.KeyboardEvent<HTMLElement>) =>
    {
+      let nextEventIndex = eventIndex;
       switch(e.key)
       {
          case "ArrowUp":
             e.preventDefault();
-            setEventIndex(Math.max(0, eventIndex - 1))
+            nextEventIndex = Math.max(0, eventIndex - 1);
             break;
          case "ArrowDown":
          {
             e.preventDefault();
-            const todaysEvents = eventsByDay.get(dayKey(sortedData[dayIndex].date));
-            setEventIndex(Math.min(todaysEvents ? todaysEvents.length - 1 : 0, eventIndex + 1))
+            nextEventIndex = Math.min(currentEvents.length - 1, eventIndex + 1);
             break;
          }
          case "ArrowLeft":
             e.preventDefault();
             setDayIndex(Math.max(0, dayIndex - 1));
+            nextEventIndex = 0;
             break;
          case "ArrowRight":
             e.preventDefault();
-            setDayIndex(Math.min(eventsByDay.size, dayIndex + 1));
+            nextEventIndex = 0;
+            setDayIndex(Math.min(eventsByDay.size - 1, dayIndex + 1));
             break;
       }
+      
+      setEventIndex(nextEventIndex);
+      eventRefs.current[nextEventIndex]?.focus();
+   }
+
+   const handleOnFocus = (index: number) =>
+   {
+      setEventIndex(index);
    }
 
 
@@ -60,15 +81,19 @@ const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
    return (
       <div style={{ display: "flex", flexDirection: "row", gap: "1rem" }}>
          <div style={{  textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px" }}>
-            <h2>{dayKey(sortedData[dayIndex].date)}</h2>
-            {eventsByDay.get(dayKey(sortedData[dayIndex].date))?.map((event, index) => (
+            <h2>{dayKey(currentEvents[0].date)}</h2>
+            {currentEvents.map((event, index) => (
                <Event
+                  ref={(node) => {
+                     eventRefs.current[index] = node;
+                  }}
                   key={event.id}
                   title={event.title}
                   date={event.date}
                   details={event.description}
+                  eventIndex={index}
                   onKeyDown={handleOnKeyDown}
-                  onFocus={() => {}}
+                  onFocus={handleOnFocus}
                   tabIndex={index === eventIndex ? 0 : -1} />
             ))}
          </div>

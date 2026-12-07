@@ -101,3 +101,8 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+:focus {
+  outline: 3px solid #c62828;
+  outline-offset: 3px;
+}
