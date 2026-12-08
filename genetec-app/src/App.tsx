@@ -22,10 +22,14 @@ const App = () =>
 
    useEffect(() =>
    {
+      const controller = new AbortController();
+
       const fetchData = async () => {
          try
          {
-            const response = await fetch("/mock-events.json"); //no need for retry since the data is pregenerated
+            const response = await fetch("/mock-events.json", {
+               signal: controller.signal,
+            });
             if (!response.ok)
             {
                throw new Error(`Request failed: ${response.status}`);
@@ -41,6 +45,8 @@ const App = () =>
          }
          catch (error)
          {
+            if (controller.signal.aborted) return;
+
             setLoading(false);
             console.error(error);
             if (error instanceof SyntaxError)
@@ -59,14 +65,15 @@ const App = () =>
       };
 
       fetchData();
+
+      return () => controller.abort();
    }, []);
 
-   const events = useMemo(() => [...initialEvents, ...addedEvents], [addedEvents, initialEvents]);
-   const chronologicalEvents = useMemo(() => [...events].sort((a, b) => a.date.getTime() - b.date.getTime()), [events]);
+   const events = useMemo(() => addedEvents.length === 0 ? initialEvents : [...initialEvents, ...addedEvents], [addedEvents, initialEvents]);
    const timelineData = useMemo(() => {
       const groups = new Map<string, TimelineDay>();
 
-      for (const event of chronologicalEvents)
+      for (const event of events)
       {
          const key = `${event.date.getFullYear()}-${event.date.getMonth()}-${event.date.getDate()}`;
          const group = groups.get(key);
@@ -82,7 +89,7 @@ const App = () =>
       }
 
        return [...groups.values()];
-   }, [chronologicalEvents]);
+   }, [events]);
 
 
    const handleOnSave = (newEvent: EventRecord) =>
@@ -102,8 +109,6 @@ const App = () =>
 
   const handleOnCancel = () =>
   {
-    //add future focus logic here. 
-    console.log('Form submission cancelled.');
     formDialogRef.current?.close();
   }
 
@@ -125,7 +130,7 @@ const App = () =>
       <Header activeView={activeView} onActiveViewChange={setActiveView} formDialogRef={formDialogRef} loading={loading} error={error}/>
       <div style={{ margin: "1rem"}}>
          { activeView === View.Timeline && <Timeline loading={loading} error={error} timelineData={timelineData} /> }
-         { activeView === View.Grid && <DataGrid loading={loading} error={error} data={chronologicalEvents} /> }
+         { activeView === View.Grid && <DataGrid loading={loading} error={error} data={events} /> }
       </div>
       <dialog
          ref={formDialogRef}

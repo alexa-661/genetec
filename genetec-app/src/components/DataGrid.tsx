@@ -34,6 +34,11 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
 
    const filteredData = useMemo(() =>
    {
+      if (filters.title.length === 0 && filters.date.length === 0 && filters.description.length === 0)
+      {
+         return data;
+      }
+
       const titleFilter = filters.title.trim().toLocaleLowerCase();
       const dateFilter = filters.date.trim().toLocaleLowerCase();
       const descriptionFilter = filters.description.trim().toLocaleLowerCase();
@@ -99,7 +104,6 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
 
    const setIsColumnVisible = (accessor: ColumnKey, visible: boolean) =>
    {
-      console.log(`Setting visibility for column ${accessor} to ${visible}`);
       setColumns(prevState =>
          prevState.map(column =>
             column.accessor === accessor ? { ...column, visible } : column
