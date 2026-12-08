@@ -128,6 +128,7 @@ const App = () =>
       </div>
       <dialog
          ref={formDialogRef}
+         aria-labelledby="new-event-dialog-title"
          onClick={handleDialogClick}
       >
          <Form onSave={handleOnSave} onCancel={handleOnCancel} />

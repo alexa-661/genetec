@@ -8,6 +8,7 @@ A React and TypeScript demo built with Vite. The app loads events from
 ```bash
 pnpm install
 pnpm dev
+```
 
 ## Mock data scripts
 

@@ -110,7 +110,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
 
    return (
       <div>
-         <h2 style={{textAlign: 'left'}}>Submit a New Event</h2>
+         <h2 id="new-event-dialog-title" style={{textAlign: 'left'}}>Submit a New Event</h2>
          <form
             noValidate
             onSubmit={onSubmitHandler}
@@ -133,6 +133,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
                onChange={handleNameChange}
                value={title}
                aria-invalid={titleIsInvalid}
+               aria-describedby={titleIsInvalid ? "form-warning" : undefined}
                style={
                   {
                      color: titleIsInvalid ? "red" : undefined,
@@ -149,6 +150,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
                required
                onChange={handleDateChange}
                aria-invalid={dateIsInvalid}
+               aria-describedby={dateIsInvalid ? "form-warning" : undefined}
                style={
                   {
                      color: dateIsInvalid ? "red" : undefined,
@@ -166,6 +168,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
                onChange={handleDescriptionChange}
                value={description}
                aria-invalid={descriptionIsInvalid}
+               aria-describedby={descriptionIsInvalid ? "form-warning" : undefined}
                style={
                   {
                      color: descriptionIsInvalid ? "red" : undefined,
@@ -184,6 +187,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
                </button>
             </div>
             <div
+               id="form-warning"
                role="status"
                aria-live="polite"
                style={{
