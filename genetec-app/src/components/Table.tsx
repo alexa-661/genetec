@@ -5,10 +5,12 @@ type DataGridProps =
    data: EventRecord[];
    columns: Column[];
    onSortData: (accessor: ColumnKey) => void;
-   sort: SortState
+   sort: SortState;
+   filters: Record<ColumnKey, string>;
+   onFilterChange: (accessor: ColumnKey, value: string) => void;
 };
 
-const Table = ({ data, columns, onSortData, sort }: DataGridProps ) =>
+const Table = ({ data, columns, onSortData, sort, filters, onFilterChange }: DataGridProps ) =>
 {
    return (
       <table style={{textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}>
@@ -39,6 +41,17 @@ const Table = ({ data, columns, onSortData, sort }: DataGridProps ) =>
                         { isSorted ? `Sort ${sort.direction === "asc" ? "↑" : "↓"}` : "Sort" }
                      </button>
                   </div>
+                  <label htmlFor={`filter-${column.accessor}`} className="sr-only">
+                     Filter by {column.label}
+                  </label>
+                  <input
+                     id={`filter-${column.accessor}`}
+                     type="search"
+                     placeholder="Filter"
+                     value={filters[column.accessor]}
+                     onChange={(event) => onFilterChange(column.accessor, event.target.value)}
+                     style={{ width: "100%", marginTop: "0.5rem" }}
+                  />
                </th>
                )
             }

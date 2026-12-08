@@ -1,9 +1,9 @@
-import type { Column } from "../types/global";
+import type { Column, ColumnKey } from "../types/global";
 
 type VisibilityDetailsProps =
 {
   columns: Column[];
-  setIsColumnVisible: (accessor: string, visible: boolean) => void;
+  setIsColumnVisible: (accessor: ColumnKey, visible: boolean) => void;
 };
 
 const VisibilityDetails = ({ columns, setIsColumnVisible }: VisibilityDetailsProps) => {

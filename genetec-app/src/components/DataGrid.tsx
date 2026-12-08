@@ -26,14 +26,32 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
    const [currentPage, setCurrentPage] = useState(1);
    const [sort, setSort] = useState<SortState>(null);
+   const [filters, setFilters] = useState<Record<ColumnKey, string>>({
+      title: "",
+      date: "",
+      description: "",
+   });
+
+   const filteredData = useMemo(() =>
+   {
+      const titleFilter = filters.title.trim().toLocaleLowerCase();
+      const dateFilter = filters.date.trim().toLocaleLowerCase();
+      const descriptionFilter = filters.description.trim().toLocaleLowerCase();
+
+      return data.filter((event) =>
+         (!titleFilter || event.title.toLocaleLowerCase().includes(titleFilter)) &&
+         (!dateFilter || event.date.toLocaleString().toLocaleLowerCase().includes(dateFilter)) &&
+         (!descriptionFilter || event.description.toLocaleLowerCase().includes(descriptionFilter))
+      );
+   }, [data, filters]);
 
    const sortedData = useMemo(() => {
       if (sort === null)
       {
-         return data;
+         return filteredData;
       }
    
-      const sorted = [...data].sort((a, b) =>
+      const sorted = [...filteredData].sort((a, b) =>
       { 
          switch (sort?.accessor)
          {
@@ -69,13 +87,19 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
          }
       });
       return sorted;
-   }, [data, sort]);
+   }, [filteredData, sort]);
 
    const paginatedData = useMemo(() => {
       return sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
    }, [sortedData, currentPage, pageSize]);
 
-   const setIsColumnVisible = (accessor: string, visible: boolean) =>
+   const handleFilterChange = (accessor: ColumnKey, value: string) =>
+   {
+      setFilters((prevState) => ({ ...prevState, [accessor]: value }));
+      setCurrentPage(1);
+   }
+
+   const setIsColumnVisible = (accessor: ColumnKey, visible: boolean) =>
    {
       console.log(`Setting visibility for column ${accessor} to ${visible}`);
       setColumns(prevState =>
@@ -83,6 +107,11 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
             column.accessor === accessor ? { ...column, visible } : column
          )
       );
+      if (!visible)
+      {
+         setFilters((prevState) => ({ ...prevState, [accessor]: "" }));
+      }
+      setCurrentPage(1);
    }
 
    const onSortData = (accessor: ColumnKey) => {
@@ -107,10 +136,18 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
       <>
          <VisibilityDetails columns={columns} setIsColumnVisible={setIsColumnVisible} />
          <div style={{ margin: "1rem"}}>
-            <Table data={paginatedData} columns={columns} onSortData={onSortData} sort={sort} />
+            {filteredData.length === 0 && <div style={{margin: "1rem"}}><p>No events match your filters.</p></div>}
+            <Table
+               data={paginatedData}
+               columns={columns}
+               onSortData={onSortData}
+               sort={sort}
+               filters={filters}
+               onFilterChange={handleFilterChange}
+            />
             <Pagination
                currentPage={currentPage}
-               totalItems={data.length}
+               totalItems={filteredData.length}
                pageSize={pageSize}
                onPageChange={setCurrentPage}
                onPageSizeChange={setPageSize}
