@@ -11,7 +11,10 @@ const VisibilityDetails = ({ columns, setIsColumnVisible }: VisibilityDetailsPro
       <fieldset className="column-visibility" style={{ width: "fit-content", maxWidth: "100%", marginLeft: "auto"}}>
          <legend>Visible Columns</legend>
          {columns.map((column) => (
-               <label key={column.accessor}>
+               <label
+                  key={column.accessor}
+                  className={column.accessor === "description" ? "description-column" : undefined}
+               >
                <input
                   type="checkbox"
                   checked={column.visible}

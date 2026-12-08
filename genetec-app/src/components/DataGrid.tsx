@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { type Column, type ColumnKey, type EventRecord, type SortState } from "../types/global";
-import VisibilityDetails from "./VisibilityDetails";
+import VisibilityDetails from "./ColumnVisibility";
 import Table from "./Table";
 import Pagination from "./Pagination";
 
@@ -136,7 +136,7 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
       <>
          <VisibilityDetails columns={columns} setIsColumnVisible={setIsColumnVisible} />
          <div style={{ margin: "1rem"}}>
-            {filteredData.length === 0 && <div style={{margin: "1rem"}}><p>No events match your filters.</p></div>}
+            {filteredData.length === 0 && <div role="status" style={{margin: "1rem"}}><p>No events match your filters.</p></div>}
             <Table
                data={paginatedData}
                columns={columns}

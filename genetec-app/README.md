@@ -19,3 +19,6 @@ Run these commands from `genetec-app`. Each writes to `public/mock-events.json`,
 - `pnpm generate:invalid-data` writes malformed JSON to test the app’s data-loading error state.
 
 The first two commands use `scripts/generate-mock-data.ts`, which accepts a non-negative integer count, including `0`. After testing with invalid data, run either `pnpm generate:data` or `pnpm generate:empty-data` to restore valid JSON.
+
+## Notes and Assumptions
+Should work fine down to 370px wide mobile screens. 

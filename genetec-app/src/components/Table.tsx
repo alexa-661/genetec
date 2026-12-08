@@ -25,6 +25,7 @@ const Table = ({ data, columns, onSortData, sort, filters, onFilterChange }: Dat
                return(
                <th
                   key={column.accessor}
+                  className={column.accessor === "description" ? "description-column" : undefined}
                   style={{
                      padding: "0.75rem 1rem",
                      verticalAlign: "top"
@@ -67,6 +68,7 @@ const Table = ({ data, columns, onSortData, sort, filters, onFilterChange }: Dat
                   return (
                      <td
                         key={column.accessor}
+                        className={column.accessor === "description" ? "description-column" : undefined}
                         style={{ padding: "0.5rem 1rem", verticalAlign: "top" }}
                      >
                         {value instanceof Date ? value.toLocaleString() : value}

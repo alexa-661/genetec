@@ -15,27 +15,14 @@ const Header = ({activeView, onActiveViewChange, formDialogRef, loading, error} 
 {
    return (
       <header
-         style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            flexWrap: "wrap",
-            padding: "1rem",
-            borderBottom: "1px solid var(--border)",
-            background: "var(--nav-bg)",
-         }}
+         className="app-header"
       >
          <h1
-            style={{
-               margin: 0,
-               fontSize: "2rem",
-               whiteSpace: "nowrap",
-            }}
+            className="app-header-title"
          >
             Genetec Interview Demo
          </h1>
-         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+         <div className="app-header-controls">
             <NavBar activeView={activeView} onActiveViewChange={onActiveViewChange} />
             <button
                type="button"
