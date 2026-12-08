@@ -12,7 +12,7 @@ export const generateMockData = (count: number): EventRecord[] =>
          id: faker.string.uuid(),
          title: faker.lorem.sentence(),
          date: faker.date.recent({
-            days: 600,
+            days: 2000,
             refDate: REF_DATE
          }),
          description: faker.lorem.paragraph(),

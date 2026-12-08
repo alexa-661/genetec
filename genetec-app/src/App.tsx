@@ -1,15 +1,48 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DataGrid from "./components/DataGrid";
 import Form from "./components/Form";
 import Timeline from "./components/Timeline";
-import { generateMockData } from "./utils/datagen";
 import type { EventRecord, TimelineDay } from "./types/global";
 
-const initialEvents = generateMockData(10000);
+type SerializedEvent = Omit<EventRecord, "date"> & { date: string };
+
 const App = () =>
 {
+   const [loadError, setLoadError] = useState<string>("");
    const [addedEvents, setAddedEvents] = useState<EventRecord[]>([]);
-   const events = useMemo(() => [...initialEvents, ...addedEvents], [addedEvents]);
+   const [initialEvents, setInitialEvents] = useState<EventRecord[]>([]);
+
+   useEffect(() =>
+   {
+      const fetchData = async () => {
+         try
+         {
+            const response = await fetch("/mock-events.json"); //no need for retry since the data is pregenerated
+            const data: SerializedEvent[] = await response.json();
+            const loaded = data.map((event) =>
+            ({
+               ...event,
+               date: new Date(event.date)
+            }));
+            setInitialEvents(loaded);
+         }
+         catch (error)
+         {
+            if (error instanceof Error)
+            {
+               setLoadError(error.message);
+            }
+            else
+            {
+               setLoadError("Failed to load data.");
+            }
+         }
+      };
+
+      fetchData();
+   }, []);
+
+   const events = useMemo(() => [...initialEvents, ...addedEvents], [addedEvents, initialEvents]);
    const chronologicalEvents = useMemo(() => [...events].sort((a, b) => a.date.getTime() - b.date.getTime()), [events]);
    const timelineData = useMemo(() => {
       const groups = new Map<string, TimelineDay>();
@@ -50,6 +83,11 @@ const App = () =>
   {
     //add future focus logic here. 
     console.log('Form submission cancelled.');
+  }
+
+  if (loadError.length > 0)
+  {
+      return <p>{loadError}</p>
   }
 
   return <>
