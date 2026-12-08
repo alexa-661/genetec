@@ -6,16 +6,6 @@ type NavProps =
   onActiveViewChange: (view: View) => void;
 };
 
-const viewButtonStyle = (active: boolean) =>
-({
-   padding: "0.5rem 0.75rem",
-   border: `1px solid ${active ? "var(--accent-border)" : "var(--border)"}`,
-   borderRadius: "4px",
-   background: active ? "var(--accent-bg)" : "transparent",
-   color: active ? "#000" : "var(--text)",
-   cursor: "pointer",
-});
-
 const NavBar = ({activeView, onActiveViewChange} : NavProps) =>
 {
    return (
@@ -24,7 +14,7 @@ const NavBar = ({activeView, onActiveViewChange} : NavProps) =>
             type="button"
             aria-pressed={activeView === View.Timeline}
             onClick={() => onActiveViewChange(View.Timeline)}
-            style={viewButtonStyle(activeView === View.Timeline)}
+            className="nav-button"
          >
             Timeline
          </button>
@@ -32,7 +22,7 @@ const NavBar = ({activeView, onActiveViewChange} : NavProps) =>
             type="button"
             aria-pressed={activeView === View.Grid}
             onClick={() => onActiveViewChange(View.Grid)}
-            style={viewButtonStyle(activeView === View.Grid)}
+            className="nav-button"
          >
             Data Grid
          </button>

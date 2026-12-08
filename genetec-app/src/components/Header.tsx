@@ -38,15 +38,7 @@ const Header = ({activeView, onActiveViewChange, formDialogRef} : HeaderProps) =
             <button
                type="button"
                onClick={() => formDialogRef.current?.showModal()}
-               style={{
-                  padding: "0.5rem 0.75rem",
-                  border: "1px solid var(--accent-border)",
-                  borderRadius: "4px",
-                  background: "transparent",
-                  color: "var(--accent)",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-               }}
+               className="outline-button"
             >
                New Event
             </button>

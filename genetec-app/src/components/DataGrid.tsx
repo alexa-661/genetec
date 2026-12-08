@@ -84,8 +84,16 @@ const DataGrid = ({ data, loading = false, error = null }: DataGridProps ) =>
    return (
       <>
          <VisibilityDetails columns={columns} setIsColumnVisible={setIsColumnVisible} />
-         <Table data={paginatedData} columns={columns} onSortData={onSortData} />
-         <Pagination currentPage={currentPage} totalItems={data.length} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} />
+         <div style={{ margin: "1rem"}}>
+            <Table data={paginatedData} columns={columns} onSortData={onSortData} />
+            <Pagination
+               currentPage={currentPage}
+               totalItems={data.length}
+               pageSize={pageSize}
+               onPageChange={setCurrentPage}
+               onPageSizeChange={setPageSize}
+            />
+         </div>
       </>
    )
 };
