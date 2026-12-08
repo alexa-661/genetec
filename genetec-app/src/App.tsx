@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import DataGrid from "./components/DataGrid";
 import Form from "./components/Form";
 import Timeline from "./components/Timeline";
-import type { EventRecord, TimelineDay } from "./types/global";
+import { View, type EventRecord, type TimelineDay } from "./types/global";
+import Header from "./components/Header";
 
 type SerializedEvent = Omit<EventRecord, "date"> & { date: string };
 
@@ -12,6 +13,7 @@ const App = () =>
    const [loadError, setLoadError] = useState<string>("");
    const [addedEvents, setAddedEvents] = useState<EventRecord[]>([]);
    const [initialEvents, setInitialEvents] = useState<EventRecord[]>([]);
+   const [activeView, setActiveView] = useState<View>(View.Timeline);
 
    useEffect(() =>
    {
@@ -66,6 +68,7 @@ const App = () =>
        return [...groups.values()];
    }, [chronologicalEvents]);
 
+
   const handleOnSave = (newEvent: EventRecord) =>
   {
     const isDuplicate = events.some((event) =>
@@ -107,15 +110,9 @@ const App = () =>
   }
 
    return <>
-      <header>
-         <h1>Genetec Interview Demo</h1>
-          <button type="button" onClick={() => formDialogRef.current?.showModal()}>
-            New Event
-         </button>
-      </header>
-
-      <Timeline timelineData={timelineData} />
-      <DataGrid data={chronologicalEvents} />
+      <Header activeView={activeView} onActiveViewChange={setActiveView} formDialogRef={formDialogRef}/>
+      { activeView === View.Timeline && <Timeline timelineData={timelineData} /> }
+      { activeView === View.Grid && <DataGrid data={chronologicalEvents} /> }
       <dialog
          ref={formDialogRef}
          onClick={handleDialogClick}

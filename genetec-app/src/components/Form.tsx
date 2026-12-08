@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import type { EventRecord } from "../types/global";
 import { faker } from "@faker-js/faker";
 
-type FormGridProps = {
+type FormGridProps =
+{
   onSave: (event: EventRecord) => boolean;
   onCancel: () => void;
 };

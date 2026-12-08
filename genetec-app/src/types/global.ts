@@ -21,3 +21,11 @@ export type TimelineDay =
   date: Date;
   events: EventRecord[];
 };
+
+export const View =
+{
+  Timeline: "timeline",
+  Grid: "grid",
+} as const;
+
+export type View = (typeof View)[keyof typeof View];
