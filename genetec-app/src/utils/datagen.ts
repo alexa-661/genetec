@@ -15,6 +15,6 @@ export const generateMockData = (count: number): EventRecord[] =>
             days: 2000,
             refDate: REF_DATE
          }),
-         description: faker.lorem.sentence(),
+         description: faker.lorem.paragraph(),
       }));
 };
