@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import DataGrid from "./components/DataGrid";
 import Form from "./components/Form";
 import Timeline from "./components/Timeline";
@@ -8,6 +8,7 @@ type SerializedEvent = Omit<EventRecord, "date"> & { date: string };
 
 const App = () =>
 {
+   const formDialogRef = useRef<HTMLDialogElement>(null);
    const [loadError, setLoadError] = useState<string>("");
    const [addedEvents, setAddedEvents] = useState<EventRecord[]>([]);
    const [initialEvents, setInitialEvents] = useState<EventRecord[]>([]);
@@ -83,6 +84,21 @@ const App = () =>
   {
     //add future focus logic here. 
     console.log('Form submission cancelled.');
+    formDialogRef.current?.close();
+  }
+
+  const handleDialogClick = (e: MouseEvent<HTMLDialogElement>) =>
+  {
+      const bounds = e.currentTarget.getBoundingClientRect();
+      const clickedOutside =
+         e.clientX < bounds.left ||
+         e.clientX > bounds.right ||
+         e.clientY < bounds.top ||
+         e.clientY > bounds.bottom
+      if (clickedOutside)
+      {
+         e.currentTarget.close();
+      }
   }
 
   if (loadError.length > 0)
@@ -90,11 +106,23 @@ const App = () =>
       return <p>{loadError}</p>
   }
 
-  return <>
-    <Timeline timelineData={timelineData} />
-    <DataGrid data={chronologicalEvents} />
-    <Form onSave={handleOnSave} onCancel={handleOnCancel} />
-  </>
+   return <>
+      <header>
+         <h1>Genetec Interview Demo</h1>
+          <button type="button" onClick={() => formDialogRef.current?.showModal()}>
+            New Event
+         </button>
+      </header>
+
+      <Timeline timelineData={timelineData} />
+      <DataGrid data={chronologicalEvents} />
+      <dialog
+         ref={formDialogRef}
+         onClick={handleDialogClick}
+      >
+         <Form onSave={handleOnSave} onCancel={handleOnCancel} />
+      </dialog>
+   </>
 }
 
 export default App;
