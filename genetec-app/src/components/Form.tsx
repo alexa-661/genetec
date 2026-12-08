@@ -43,7 +43,6 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
 
    const handleDateChange = (event: React.ChangeEvent<HTMLInputElement>) =>
    {
-      console.log('the date is' + event.target.value);
       setDateTime(event.target.value);
       setDateIsInvalid(false);
       setSubmissionSuccess(false);
@@ -181,7 +180,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
                style={{ gridColumn: "2", display: "flex", justifyContent: "flex-end", gap: "0.75rem"}}
             >
                <button type="button" onClick={onCancel} className={"outline-button"}>
-                  Cancel
+                  { submissionSuccess? "Close" : "Cancel" }
                </button>
                <button type="submit">
                   Send
