@@ -176,7 +176,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
             <div
                style={{ gridColumn: "2", display: "flex", justifyContent: "flex-end", gap: "0.75rem"}}
             >
-               <button type="button" onClick={onCancel}>
+               <button type="button" onClick={onCancel} className={"outline-button"}>
                   Cancel
                </button>
                <button type="submit">
