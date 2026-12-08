@@ -14,6 +14,10 @@ export type Column = {
   visible: boolean;
 };
 
+export type SortState = {
+   accessor: ColumnKey;
+   direction: "asc" | "desc";
+} | null;
 
 export type TimelineDay =
 {

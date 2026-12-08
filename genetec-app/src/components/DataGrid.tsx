@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { type Column, type ColumnKey, type EventRecord } from "../types/global";
+import { type Column, type ColumnKey, type EventRecord, type SortState } from "../types/global";
 import VisibilityDetails from "./VisibilityDetails";
 import Table from "./Table";
 import Pagination from "./Pagination";
@@ -20,12 +20,6 @@ const columnData: Column[] =
   { accessor: "description", label: "Description", visible: true },
 ];
 
-type SortState = {
-   accessor: ColumnKey;
-   loading?: boolean;
-   error?: string | null;
-} | null;
-
 const DataGrid = ({ data, loading = false, error = null }: DataGridProps ) =>
 {
    const [columns, setColumns] = useState<Column[]>(columnData);
@@ -44,11 +38,32 @@ const DataGrid = ({ data, loading = false, error = null }: DataGridProps ) =>
          switch (sort?.accessor)
          {
             case "title":
-               return a.title.localeCompare(b.title);
+               if (sort?.direction === "asc")
+               {
+                  return a.title.localeCompare(b.title);
+               }
+               else
+               {
+                  return b.title.localeCompare(a.title);
+               }
             case "date":
-               return a.date.getTime() - b.date.getTime();
+               if (sort?.direction === "asc")
+               {
+                  return a.date.getTime() - b.date.getTime();
+               }
+               else
+               {
+                  return b.date.getTime() - a.date.getTime();
+               }
             case "description":
-               return a.description.localeCompare(b.description);
+               if (sort?.direction === "asc")
+               {
+                  return a.description.localeCompare(b.description);
+               }
+               else
+               {
+                  return b.description.localeCompare(a.description);
+               }
             default:
                return 0;
          }
@@ -71,9 +86,16 @@ const DataGrid = ({ data, loading = false, error = null }: DataGridProps ) =>
    }
 
    const onSortData = (accessor: ColumnKey) => {
-      setSort((current) =>
-         current?.accessor === accessor ? null : { accessor },
-      );
+      setSort((current) => {
+         if (current?.accessor === accessor)
+         {
+            return { accessor, direction: current.direction === "asc" ? "desc" : "asc" }
+         }
+         else
+         {
+            return { accessor, direction: "asc" }
+         }
+      });
       setCurrentPage(1);
    };
 
@@ -85,7 +107,7 @@ const DataGrid = ({ data, loading = false, error = null }: DataGridProps ) =>
       <>
          <VisibilityDetails columns={columns} setIsColumnVisible={setIsColumnVisible} />
          <div style={{ margin: "1rem"}}>
-            <Table data={paginatedData} columns={columns} onSortData={onSortData} />
+            <Table data={paginatedData} columns={columns} onSortData={onSortData} sort={sort} />
             <Pagination
                currentPage={currentPage}
                totalItems={data.length}

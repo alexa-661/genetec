@@ -1,24 +1,33 @@
-import { type EventRecord, type ColumnKey, type Column }  from "../types/global";
+import { type EventRecord, type ColumnKey, type Column, type SortState }  from "../types/global";
 
-type DataGridProps = {
-  data: EventRecord[];
-  columns: Column[];
+type DataGridProps =
+{
+   data: EventRecord[];
+   columns: Column[];
    onSortData: (accessor: ColumnKey) => void;
+   sort: SortState
 };
 
-const Table = ({ data, columns, onSortData }: DataGridProps ) =>
+const Table = ({ data, columns, onSortData, sort }: DataGridProps ) =>
 {
    return (
       <table style={{textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}>
       <thead>
          <tr>
-            {columns.filter((column) => (column.visible)).map((column) => (
+            {columns.filter((column) => (column.visible)).map((column) =>
+            {
+               const isSorted = sort?.accessor === column.accessor;
+               const ariaSort = !isSorted || !sort
+                  ? "none"
+                  : sort.direction === "asc" ? "ascending" : "descending";
+               return(
                <th
                   key={column.accessor}
                   style={{
                      padding: "0.75rem 1rem",
                      verticalAlign: "top"
                   }}
+                  aria-sort={ariaSort}
                >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem" }}>
                      <span>{column.label}</span>
@@ -27,11 +36,13 @@ const Table = ({ data, columns, onSortData }: DataGridProps ) =>
                         className="outline-button"
                         onClick={() => onSortData(column.accessor)}
                      >
-                        Sort
+                        { isSorted ? `Sort ${sort.direction === "asc" ? "↑" : "↓"}` : "Sort" }
                      </button>
                   </div>
                </th>
-            ))}
+               )
+            }
+         )}
          </tr>
       </thead>
       <tbody>
