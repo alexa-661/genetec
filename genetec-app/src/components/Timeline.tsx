@@ -4,11 +4,11 @@ import Event from "./Event";
 
 type TimelineGridProps = {
   timelineData: TimelineDay[];
-  loading?: boolean;
-  error?: string | null;
+  loading: boolean;
+  error: string | null;
 };
 
-const Timeline = ({ timelineData, loading = false, error = null }: TimelineGridProps) =>
+const Timeline = ({ timelineData, loading, error }: TimelineGridProps) =>
 {
    const eventRefs = useRef<(HTMLElement | null)[]>([]);
    const [dayIndex, setDayIndex] = useState(0);

@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { type RefObject } from "react";
 import type { View } from "../types/global";
 import NavBar from "./NavBar";
 
@@ -7,9 +7,11 @@ type HeaderProps =
    activeView: View,
    onActiveViewChange: (view: View) => void;
    formDialogRef: RefObject<HTMLDialogElement | null>
+   loading: boolean;
+   error: string | null;
 };
 
-const Header = ({activeView, onActiveViewChange, formDialogRef} : HeaderProps) =>
+const Header = ({activeView, onActiveViewChange, formDialogRef, loading, error} : HeaderProps) =>
 {
    return (
       <header
@@ -39,6 +41,7 @@ const Header = ({activeView, onActiveViewChange, formDialogRef} : HeaderProps) =
                type="button"
                onClick={() => formDialogRef.current?.showModal()}
                className="outline-button"
+               disabled={loading || error !== null ? true : false}
             >
                New Event
             </button>

@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "generate:data": "tsx scripts/generate-mock-data.ts",
+    "generate:data": "tsx scripts/generate-mock-data.ts 100000",
+    "generate:empty-data": "tsx scripts/generate-mock-data.ts 0",
+    "generate:invalid-data": "tsx scripts/generate-invalid-data.ts",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

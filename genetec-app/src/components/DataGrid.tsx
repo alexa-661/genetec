@@ -6,8 +6,8 @@ import Pagination from "./Pagination";
 
 type DataGridProps = {
   data: EventRecord[];
-  loading?: boolean;
-  error?: string | null;
+  loading: boolean;
+  error: string | null;
 };
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -20,7 +20,7 @@ const columnData: Column[] =
   { accessor: "description", label: "Description", visible: true },
 ];
 
-const DataGrid = ({ data, loading = false, error = null }: DataGridProps ) =>
+const DataGrid = ({ data, loading, error }: DataGridProps ) =>
 {
    const [columns, setColumns] = useState<Column[]>(columnData);
    const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
