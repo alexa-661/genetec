@@ -34,6 +34,11 @@ const DataGrid = ({ data, loading = false, error = null }: DataGridProps ) =>
    const [sort, setSort] = useState<SortState>(null);
 
    const sortedData = useMemo(() => {
+      if (sort === null)
+      {
+         return data;
+      }
+   
       const sorted = [...data].sort((a, b) =>
       { 
          switch (sort?.accessor)

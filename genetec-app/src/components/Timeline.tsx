@@ -1,49 +1,36 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { EventRecord } from "../types/global";
+import { useEffect, useRef, useState } from "react";
+import type { TimelineDay } from "../types/global";
 import Event from "./Event";
 
 type TimelineGridProps = {
-  data: EventRecord[];
+  timelineData: TimelineDay[];
   loading?: boolean;
   error?: string | null;
 };
 
-const dayKey = (date: Date) =>
-  `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-
-
-const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
+const Timeline = ({ timelineData, loading = false, error = null }: TimelineGridProps) =>
 {
    const eventRefs = useRef<(HTMLElement | null)[]>([]);
-   const sortedData = useMemo(() => [...data].sort((a, b) => a.date.getTime() - b.date.getTime()), [data]);
    const [dayIndex, setDayIndex] = useState(0);
    const [eventIndex, setEventIndex] = useState(0);
    const [announcement, setAnnouncement] = useState('');
 
+   const currentDay = timelineData[dayIndex];
+   const currentEvents = currentDay?.events ?? [];
+
    useEffect(() =>
    {
-      eventRefs.current[0]?.focus()
-   }, [dayIndex])
-   
+      eventRefs.current[0]?.focus();
+   }, [dayIndex]);
+
    if (loading) return <p role="status">Loading events...</p>;
    if (error) return <p role="alert">{error}</p>;
-   if (data.length === 0) return <p>No events to display.</p>;
-
-   const eventsByDay = new Map<string, EventRecord[]>();
-
-   for (const event of sortedData)
-   {
-      const key = dayKey(event.date);
-      eventsByDay.set(key, [...(eventsByDay.get(key) || []), event]);
-   }
-
-   const days = [...eventsByDay.entries()];
-   const currentDay = days[dayIndex];
-   const currentEvents = currentDay?.[1] ?? [];
+   if (timelineData.length === 0) return <p>No events to display.</p>;
 
    const handleOnKeyDown = (e: React.KeyboardEvent<HTMLElement>) =>
    {
-      let nextEventIndex = eventIndex;
+      let nextEventIndex: number;
+
       switch(e.key)
       {
          case "ArrowUp":
@@ -51,11 +38,9 @@ const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
             nextEventIndex = Math.max(0, eventIndex - 1);
             break;
          case "ArrowDown":
-         {
             e.preventDefault();
             nextEventIndex = Math.min(currentEvents.length - 1, eventIndex + 1);
             break;
-         }
          case "ArrowLeft":
             e.preventDefault();
             setDayIndex(Math.max(0, dayIndex - 1));
@@ -64,10 +49,12 @@ const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
          case "ArrowRight":
             e.preventDefault();
             nextEventIndex = 0;
-            setDayIndex(Math.min(eventsByDay.size - 1, dayIndex + 1));
+            setDayIndex(Math.min(timelineData.length - 1, dayIndex + 1));
             break;
+         default:
+            return;
       }
-      
+
       setEventIndex(nextEventIndex);
       eventRefs.current[nextEventIndex]?.focus();
    }
@@ -75,7 +62,9 @@ const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
    const handleOnFocus = (index: number) =>
    {
       setEventIndex(index);
-      setAnnouncement(`Focused on event ${index + 1} of ${currentEvents.length} for ${currentDay[0]}`);
+      setAnnouncement(
+         `${currentDay?.date.toLocaleDateString()}, event ${index + 1} of ${currentEvents.length}: ${currentEvents[index]?.title}`,
+      );
    }
 
    const handlePrevButtonClick = () =>
@@ -86,24 +75,22 @@ const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
 
    const handleNextButtonClick = () =>
    {
-      setDayIndex(Math.min(eventsByDay.size - 1, dayIndex + 1));
+      setDayIndex(Math.min(timelineData.length - 1, dayIndex + 1));
       setEventIndex(0);
    }
 
-
-   //show 7 days of events in one timeline row (7 columns)
    return (
       <>
          <div style={{ display: "flex", alignItems: "center", gap: "1rem", width: "100%"}}>
             <button
                onClick={handlePrevButtonClick}
                disabled={dayIndex === 0}
-               >
+            >
                Prev
             </button>
             <div style={{ display: "flex", flex: "0 1 70vw" , maxWidth: "48rem", minWidth: 0 }}>
-               <div style={{  textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}>
-                  <h2>{dayKey(currentEvents[0].date)}</h2>
+               <div style={{ textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}>
+                  <h2>{currentDay?.date.toLocaleDateString()}</h2>
                   {currentEvents.map((event, index) => (
                      <Event
                         ref={(node) => {
@@ -116,13 +103,14 @@ const Timeline = ({ data, loading = false, error = null }: TimelineGridProps) =>
                         eventIndex={index}
                         onKeyDown={handleOnKeyDown}
                         onFocus={handleOnFocus}
-                        tabIndex={index === eventIndex ? 0 : -1} />
+                        tabIndex={index === eventIndex ? 0 : -1}
+                     />
                   ))}
                </div>
             </div>
             <button
                onClick={handleNextButtonClick}
-               disabled={dayIndex === eventsByDay.size - 1}
+               disabled={dayIndex === timelineData.length - 1}
             >
                Next
             </button>

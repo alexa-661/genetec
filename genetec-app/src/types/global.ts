@@ -13,3 +13,11 @@ export type Column = {
   label: string;
   visible: boolean;
 };
+
+
+export type TimelineDay =
+{
+  key: string;
+  date: Date;
+  events: EventRecord[];
+};

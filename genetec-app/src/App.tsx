@@ -2,15 +2,35 @@ import { useMemo, useState } from "react";
 import DataGrid from "./components/DataGrid";
 import Form from "./components/Form";
 import Timeline from "./components/Timeline";
-import type { EventRecord } from "./types/global";
 import { generateMockData } from "./utils/datagen";
+import type { EventRecord, TimelineDay } from "./types/global";
 
-const initialEvents = generateMockData(200);
-
+const initialEvents = generateMockData(10000);
 const App = () =>
 {
-  const [addedEvents, setAddedEvents] = useState<EventRecord[]>([]);
-  const events = useMemo(() => [...initialEvents, ...addedEvents], [addedEvents]);
+   const [addedEvents, setAddedEvents] = useState<EventRecord[]>([]);
+   const events = useMemo(() => [...initialEvents, ...addedEvents], [addedEvents]);
+   const chronologicalEvents = useMemo(() => [...events].sort((a, b) => a.date.getTime() - b.date.getTime()), [events]);
+   const timelineData = useMemo(() => {
+      const groups = new Map<string, TimelineDay>();
+
+      for (const event of chronologicalEvents)
+      {
+         const key = `${event.date.getFullYear()}-${event.date.getMonth()}-${event.date.getDate()}`;
+         const group = groups.get(key);
+
+         if (group)
+         {
+            group.events.push(event);
+         }
+         else
+         {
+            groups.set(key, { key, date: event.date, events: [event] });
+         }
+      }
+
+       return [...groups.values()];
+   }, [chronologicalEvents]);
 
   const handleOnSave = (newEvent: EventRecord) =>
   {
@@ -33,8 +53,8 @@ const App = () =>
   }
 
   return <>
-    <Timeline data={events} />
-    <DataGrid data={events} />
+    <Timeline timelineData={timelineData} />
+    <DataGrid data={chronologicalEvents} />
     <Form onSave={handleOnSave} onCancel={handleOnCancel} />
   </>
 }
