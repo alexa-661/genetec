@@ -17,11 +17,15 @@ const Timeline = ({ timelineData, loading = false, error = null }: TimelineGridP
 
    const currentDay = timelineData[dayIndex];
    const currentEvents = currentDay?.events ?? [];
+   const hasTimelineData = timelineData.length > 0;
 
    useEffect(() =>
    {
-      eventRefs.current[0]?.focus();
-   }, [dayIndex]);
+      if (hasTimelineData)
+      {
+         eventRefs.current[0]?.focus();
+      }
+   }, [dayIndex, hasTimelineData]);
 
    if (loading) return <p role="status">Loading events...</p>;
    if (error) return <p role="alert">{error}</p>;
@@ -81,39 +85,38 @@ const Timeline = ({ timelineData, loading = false, error = null }: TimelineGridP
 
    return (
       <>
-         <div style={{ display: "flex", alignItems: "center", gap: "1rem", width: "100%"}}>
-            <button
-               onClick={handlePrevButtonClick}
-               disabled={dayIndex === 0}
-            >
-               Prev
-            </button>
-            <div style={{ display: "flex", flex: "0 1 70vw" , maxWidth: "48rem", minWidth: 0 }}>
-               <div style={{ textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}>
-                  <h2>{currentDay?.date.toLocaleDateString()}</h2>
-                  {currentEvents.map((event, index) => (
-                     <Event
-                        ref={(node) => {
-                           eventRefs.current[index] = node;
-                        }}
-                        key={event.id}
-                        title={event.title}
-                        date={event.date}
-                        details={event.description}
-                        eventIndex={index}
-                        onKeyDown={handleOnKeyDown}
-                        onFocus={handleOnFocus}
-                        tabIndex={index === eventIndex ? 0 : -1}
-                     />
-                  ))}
-               </div>
+         <div style={{ textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}>
+            <div style={{display: "flex", justifyContent: "space-between", width: "100%", marginBottom: "1rem"}}>
+               <button
+                  onClick={handlePrevButtonClick}
+                  disabled={dayIndex === 0}
+               >
+                  Prev
+               </button>
+               <h2>{currentDay?.date.toLocaleDateString()}</h2>
+               <button
+                  onClick={handleNextButtonClick}
+                  disabled={dayIndex === timelineData.length - 1}
+               >
+                  Next
+               </button>
             </div>
-            <button
-               onClick={handleNextButtonClick}
-               disabled={dayIndex === timelineData.length - 1}
-            >
-               Next
-            </button>
+            {currentEvents.map((event, index) => (
+               <Event
+                  ref={(node) =>
+                  {
+                     eventRefs.current[index] = node;
+                  }}
+                  key={event.id}
+                  title={event.title}
+                  date={event.date}
+                  details={event.description}
+                  eventIndex={index}
+                  onKeyDown={handleOnKeyDown}
+                  onFocus={handleOnFocus}
+                  tabIndex={index === eventIndex ? 0 : -1}
+               />
+            ))}
          </div>
          <div className="sr-only" aria-live="polite" aria-atomic="true">
             {announcement}

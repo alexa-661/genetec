@@ -111,8 +111,10 @@ const App = () =>
 
    return <>
       <Header activeView={activeView} onActiveViewChange={setActiveView} formDialogRef={formDialogRef}/>
-      { activeView === View.Timeline && <Timeline timelineData={timelineData} /> }
-      { activeView === View.Grid && <DataGrid data={chronologicalEvents} /> }
+      <div style={{ margin: "1rem"}}>
+         { activeView === View.Timeline && <Timeline timelineData={timelineData} /> }
+         { activeView === View.Grid && <DataGrid data={chronologicalEvents} /> }
+      </div>
       <dialog
          ref={formDialogRef}
          onClick={handleDialogClick}
