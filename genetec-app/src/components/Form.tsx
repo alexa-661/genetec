@@ -6,6 +6,7 @@ type FormGridProps =
 {
   onSave: (event: EventRecord) => boolean;
   onCancel: () => void;
+  key: number;
 };
 
 const isValidDateTime = (dateTime: string) =>

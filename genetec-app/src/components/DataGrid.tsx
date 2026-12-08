@@ -89,9 +89,7 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
       return sorted;
    }, [filteredData, sort]);
 
-   const paginatedData = useMemo(() => {
-      return sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-   }, [sortedData, currentPage, pageSize]);
+   const paginatedData = sortedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
    const handleFilterChange = (accessor: ColumnKey, value: string) =>
    {

@@ -17,6 +17,7 @@ const App = () =>
    const [activeView, setActiveView] = useState<View>(View.Timeline);
    const [addedEvents, setAddedEvents] = useState<EventRecord[]>([]);
    const [initialEvents, setInitialEvents] = useState<EventRecord[]>([]);
+   const [formKey, setFormKey] = useState(0);
 
 
    useEffect(() =>
@@ -130,8 +131,13 @@ const App = () =>
          ref={formDialogRef}
          aria-labelledby="new-event-dialog-title"
          onClick={handleDialogClick}
+         onClose={() => setFormKey((key) => key + 1)}
       >
-         <Form onSave={handleOnSave} onCancel={handleOnCancel} />
+         <Form
+            key={formKey} 
+            onSave={handleOnSave}
+            onCancel={handleOnCancel}
+         />
       </dialog>
    </>
 }
