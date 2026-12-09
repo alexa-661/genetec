@@ -11,8 +11,6 @@ type DataGridProps = {
   error: string | null;
 };
 
-const DEFAULT_PAGE_SIZE = 10;
-
 
 const columnData: Column[] =
 [
@@ -24,7 +22,7 @@ const columnData: Column[] =
 const DataGrid = ({ data, loading, error }: DataGridProps ) =>
 {
    const [columns, setColumns] = useState<Column[]>(columnData);
-   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+   const [pageSize, setPageSize] = useState(PAGINATION_SIZES[0]);
    const [currentPage, setCurrentPage] = useState(1);
    const [sort, setSort] = useState<SortState>(null);
    const [filters, setFilters] = useState<Record<ColumnKey, string>>({

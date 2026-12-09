@@ -1,3 +1,4 @@
+import { PAGINATION_SIZES } from "../constants/constants";
 
 type PaginationProps = {
   currentPage: number;
@@ -7,13 +8,17 @@ type PaginationProps = {
   onPageSizeChange: (size: number) => void;
 };
 
-const PAGINATION_SIZES = [5, 10, 20, 50];
-
 const Pagination = ({ currentPage, totalItems, pageSize, onPageChange, onPageSizeChange }: PaginationProps) =>
 {
    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
    const firstItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
    const lastItem = Math.min(currentPage * pageSize, totalItems);
+   const pageSizes = PAGINATION_SIZES.filter((size) => size < totalItems);
+   if (pageSizes.length === 0 && totalItems > 0)
+   {
+      pageSizes.push(totalItems);
+   }
+   const selectedPageSize = pageSizes.includes(pageSize) ? pageSize : pageSizes[pageSizes.length - 1];
 
    return (
       <nav
@@ -51,12 +56,12 @@ const Pagination = ({ currentPage, totalItems, pageSize, onPageChange, onPageSiz
          <label>
             Items per page
             <select
-               value={pageSize}
+               value={selectedPageSize}
                onChange={(event) => onPageSizeChange(Number(event.target.value))}
                className="outline-button"
                style={{ margin: "0 1rem" }}
             >
-               {PAGINATION_SIZES.map((size) => (
+               {pageSizes.map((size) => (
                   <option key={size} value={size}>{size}</option>
                ))}
          </select>
