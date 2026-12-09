@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { EventRecord } from "../types/global";
 import { faker } from "@faker-js/faker";
 
@@ -24,6 +24,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
    const titleRef = useRef<HTMLInputElement>(null);
    const dateTimeRef = useRef<HTMLInputElement>(null);
    const descriptionRef = useRef<HTMLTextAreaElement>(null);
+   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
    const [title, setTitle] = useState('');
    const [titleIsInvalid, setTitleIsInvalid] = useState(false);
@@ -33,12 +34,22 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
    const [descriptionIsInvalid, setDescriptionIsInvalid] = useState(false);
    const [warningMessage, setWarningMessage] = useState('');
    const [submissionSuccess, setSubmissionSuccess] = useState(false);
+   const [successMessage, setSuccessMessage] = useState('');
+
+   useEffect(() =>
+   {
+      if (submissionSuccess)
+      {
+         closeButtonRef.current?.focus();
+      }
+   }, [submissionSuccess]);
 
    const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>) =>
    {
       setTitle(event.target.value);
       setTitleIsInvalid(false);
       setSubmissionSuccess(false);
+      setSuccessMessage('');
    }
 
    const handleDateChange = (event: React.ChangeEvent<HTMLInputElement>) =>
@@ -46,6 +57,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
       setDateTime(event.target.value);
       setDateIsInvalid(false);
       setSubmissionSuccess(false);
+      setSuccessMessage('');
    }  
 
    const handleDescriptionChange = (event: React.ChangeEvent<HTMLTextAreaElement>) =>
@@ -53,6 +65,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
       setDescription(event.target.value);
       setDescriptionIsInvalid(false);
       setSubmissionSuccess(false);
+      setSuccessMessage('');
    }
 
    const onSubmitHandler = async (event: React.FormEvent<HTMLFormElement>) =>
@@ -85,6 +98,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
       else
       {
 
+         setSuccessMessage('');
          const saved = onSave(
             {
                id: faker.string.uuid(),
@@ -103,6 +117,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
          {
             setSubmissionSuccess(true);
             setWarningMessage('');
+            setSuccessMessage('Your event has been accepted.');
             setTitle('');
             setDescription('');
             setDateTime('');
@@ -181,7 +196,12 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
             <div
                style={{ gridColumn: "2", display: "flex", justifyContent: "flex-end", gap: "0.75rem"}}
             >
-               <button type="button" onClick={onCancel} className={"outline-button"}>
+               <button
+                  ref={closeButtonRef}
+                  aria-describedby={submissionSuccess ? "form-success" : undefined}
+                  onClick={onCancel}
+                  className={"outline-button"}
+               >
                   { submissionSuccess? "Close" : "Cancel" }
                </button>
                <button type="submit">
@@ -192,29 +212,26 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
                id="form-warning"
                role="status"
                aria-live="polite"
+               aria-atomic="true"
                style={{
                   gridColumn: '1 / -1',
-                  minHeight: '1.25rem',
                   color: 'red',
                   textAlign: 'right',
                   fontSize: '0.875rem',
-                  display: warningMessage ? 'block' : 'none',
                }}
             >
                {warningMessage}
             </div>
             <div
-               role="status"
+               id="form-success"
                style={{
                   gridColumn: '1 / -1',
-                  minHeight: '1.25rem',
                   color: 'green',
                   textAlign: 'right',
                   fontSize: '0.875rem',
-                  display: submissionSuccess ? 'block' : 'none',
                }}
             >
-               Your event has been accepted.
+               {successMessage}
             </div>
          </form>
       </div>

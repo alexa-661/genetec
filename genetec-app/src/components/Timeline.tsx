@@ -19,9 +19,9 @@ export type TimelineDay =
 const Timeline = ({ events, loading, error }: TimelineGridProps) =>
 {
    const eventRefs = useRef<(HTMLElement | null)[]>([]);
+   const dayHeadingRef = useRef<(HTMLHeadingElement)>(null);
    const [dayIndex, setDayIndex] = useState(0);
    const [eventIndex, setEventIndex] = useState(0);
-   const [announcement, setAnnouncement] = useState('');
 
    const timelineData = useMemo(() => {
       const groups = new Map<string, TimelineDay>();
@@ -46,11 +46,8 @@ const Timeline = ({ events, loading, error }: TimelineGridProps) =>
 
    useEffect(() =>
    {
-      if (timelineData.length > 0)
-      {
-         eventRefs.current[0]?.focus();
-      }
-   }, [dayIndex, timelineData]);
+      dayHeadingRef.current?.focus();
+   }, [dayIndex]);
 
    if (loading) return <p role="status">Loading events...</p>;
    if (error) return <p role="alert">{error}</p>;
@@ -91,10 +88,30 @@ const Timeline = ({ events, loading, error }: TimelineGridProps) =>
       eventRefs.current[nextEventIndex]?.focus();
    }
 
+   const handleHeadingOnKeyDown = (e: React.KeyboardEvent<HTMLHeadingElement>) =>
+   {
+      if (e.key === "ArrowLeft")
+      {
+         e.preventDefault();
+         setDayIndex((day) => Math.max(0, day - 1));
+         setEventIndex(0);
+      }
+      else if (e.key === "ArrowRight")
+      {
+         e.preventDefault();
+         setDayIndex((day) => Math.min(timelineData.length - 1, day + 1));
+         setEventIndex(0);
+      }
+      else if (e.key === "ArrowDown")
+      {
+         e.preventDefault();
+         eventRefs.current[0]?.focus();
+      }
+   };
+
    const handleOnFocus = (index: number) =>
    {
       setEventIndex(index);
-      setAnnouncement(`${currentDay?.date.toLocaleDateString()}, event ${index + 1} of ${currentEvents.length}: ${currentEvents[index]?.title}`);
    }
 
    const handlePrevButtonClick = () =>
@@ -111,7 +128,11 @@ const Timeline = ({ events, loading, error }: TimelineGridProps) =>
 
    return (
       <>
-         <div style={{ textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}>
+         <h2>Timeline</h2>
+         <section
+            aria-labelledby="timeline-day-heading"
+            style={{ textAlign: "left", border: "1px solid #ccc", padding: "1rem", borderRadius: "4px", width: "100%" }}
+         >
             <div style={{display: "flex", justifyContent: "space-between", width: "100%", marginBottom: "1rem"}}>
                <button
                   onClick={handlePrevButtonClick}
@@ -119,7 +140,15 @@ const Timeline = ({ events, loading, error }: TimelineGridProps) =>
                >
                   Prev
                </button>
-               <h2>{currentDay?.date.toLocaleDateString()}</h2>
+               <h2
+                  ref={dayHeadingRef}
+                  aria-live="polite"
+                  id="timeline-day-heading"
+                  tabIndex={0}
+                  onKeyDown={handleHeadingOnKeyDown}
+               >
+                  Events for {currentDay?.date.toLocaleDateString()}
+               </h2>
                <button
                   onClick={handleNextButtonClick}
                   disabled={dayIndex === timelineData.length - 1}
@@ -143,10 +172,7 @@ const Timeline = ({ events, loading, error }: TimelineGridProps) =>
                   tabIndex={index === eventIndex ? 0 : -1}
                />
             ))}
-         </div>
-         <div className="sr-only" aria-live="polite" aria-atomic="true">
-            {announcement}
-         </div>
+         </section>
       </>
    );
 }

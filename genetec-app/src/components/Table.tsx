@@ -23,6 +23,9 @@ const Table = ({ data, columns, onSortDataChange, sort, filters, onFilterChange 
                return (
                   <th
                      key={column.accessor}
+                     id={`column-header-${column.accessor}`}
+                     scope="col"
+                     aria-label={column.label}
                      className={column.accessor === "description" ? "description-column-hidden-mobile" : undefined}
                      style={{
                         padding: "0.75rem 1rem",
@@ -35,6 +38,7 @@ const Table = ({ data, columns, onSortDataChange, sort, filters, onFilterChange 
                         <button
                            type="button"
                            className="outline-button"
+                           aria-label={`Sort by ${column.label}`}
                            onClick={() => onSortDataChange(column.accessor)}
                         >
                            { isSorted ? `Sort ${sort.direction === SortDirection.Ascending ? "↑" : "↓"}` : "Sort" }
@@ -66,6 +70,7 @@ const Table = ({ data, columns, onSortDataChange, sort, filters, onFilterChange 
                   return (
                      <td
                         key={column.accessor}
+                        headers={`column-header-${column.accessor}`}
                         className={column.accessor === "description" ? "description-column-hidden-mobile" : undefined}
                         style={{
                            padding: "0.5rem 1rem",

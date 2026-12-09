@@ -86,13 +86,7 @@ const App = () =>
 
   const handleOutsideDialogClick = (e: MouseEvent<HTMLDialogElement>) =>
   {
-      const bounds = e.currentTarget.getBoundingClientRect();
-      const clickedOutside =
-         e.clientX < bounds.left ||
-         e.clientX > bounds.right ||
-         e.clientY < bounds.top ||
-         e.clientY > bounds.bottom
-      if (clickedOutside)
+      if (e.target === e.currentTarget)
       {
          e.currentTarget.close();
       }

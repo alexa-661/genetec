@@ -137,6 +137,7 @@ const DataGrid = ({ events, loading, error }: DataGridProps ) =>
 
    return (
       <>
+         <h2>Data Grid</h2>
          <VisibilityDetails columns={columns} onColumnVisibilityChange={handleColumnVisibilityChange} />
          <div style={{ margin: "1rem"}}>
             {filteredData.length === 0 && <div role="status" style={{margin: "1rem"}}><p>No events match your filters.</p></div>}

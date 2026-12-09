@@ -43,3 +43,4 @@ restore valid JSON.
 - Form submissions trim surrounding whitespace from titles and descriptions. Titles and descriptions have restricted character sets, and duplicate events are rejected when the exact date/time, title, and description match an existing event. Title and description comparisons ignore case and surrounding whitespace.
 - The responsive layout targets screens at least 370px wide. The description column is hidden on mobile to leave more room for the other columns.
 - This demo was tested in Firefox and Chrome browsers only.
+- This demo was tested with Windows Narrator.
