@@ -3,6 +3,7 @@ import { type Column, type ColumnKey, type EventRecord, type SortState } from ".
 import VisibilityDetails from "./ColumnVisibility";
 import Table from "./Table";
 import Pagination from "./Pagination";
+import { PAGINATION_SIZES } from "../constants/constants";
 
 type DataGridProps = {
   data: EventRecord[];
@@ -102,7 +103,7 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
       setCurrentPage(1);
    }
 
-   const setIsColumnVisible = (accessor: ColumnKey, visible: boolean) =>
+   const handleColumnVisibilityChange = (accessor: ColumnKey, visible: boolean) =>
    {
       setColumns(prevState =>
          prevState.map(column =>
@@ -116,7 +117,7 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
       setCurrentPage(1);
    }
 
-   const onSortData = (accessor: ColumnKey) => {
+   const handleSortDataChange = (accessor: ColumnKey) => {
       setSort((current) => {
          if (current?.accessor === accessor)
          {
@@ -136,13 +137,13 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
 
    return (
       <>
-         <VisibilityDetails columns={columns} setIsColumnVisible={setIsColumnVisible} />
+         <VisibilityDetails columns={columns} onColumnVisibilityChange={handleColumnVisibilityChange} />
          <div style={{ margin: "1rem"}}>
             {filteredData.length === 0 && <div role="status" style={{margin: "1rem"}}><p>No events match your filters.</p></div>}
             <Table
                data={paginatedData}
                columns={columns}
-               onSortData={onSortData}
+               onSortDataChange={handleSortDataChange}
                sort={sort}
                filters={filters}
                onFilterChange={handleFilterChange}

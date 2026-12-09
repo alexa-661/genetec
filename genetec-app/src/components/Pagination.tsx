@@ -29,9 +29,9 @@ const Pagination = ({ currentPage, totalItems, pageSize, onPageChange, onPageSiz
          }}
       >
          <button
-         type="button"
-         onClick={() => onPageChange(currentPage - 1)}
-         disabled={currentPage <= 1}
+            type="button"
+            onClick={() => onPageChange(currentPage - 1)}
+            disabled={currentPage <= 1}
          >
             Prev
          </button>

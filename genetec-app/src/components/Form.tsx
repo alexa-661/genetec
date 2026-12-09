@@ -85,12 +85,14 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
       else
       {
 
-         const saved = onSave({
-            id: faker.string.uuid(),
-            title,
-            description,
-            date: new Date(dateTime)
-         });
+         const saved = onSave(
+            {
+               id: faker.string.uuid(),
+               title,
+               description,
+               date: new Date(dateTime)
+            }
+         );
 
          if (!saved)
          {

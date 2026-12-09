@@ -14,12 +14,8 @@ type HeaderProps =
 const Header = ({activeView, onActiveViewChange, formDialogRef, loading, error} : HeaderProps) =>
 {
    return (
-      <header
-         className="app-header"
-      >
-         <h1
-            className="app-header-title"
-         >
+      <header className="app-header">
+         <h1 className="app-header-title">
             Genetec Interview Demo
          </h1>
          <div className="app-header-controls">

@@ -3,22 +3,22 @@ import type { Column, ColumnKey } from "../types/global";
 type VisibilityDetailsProps =
 {
   columns: Column[];
-  setIsColumnVisible: (accessor: ColumnKey, visible: boolean) => void;
+  onColumnVisibilityChange: (accessor: ColumnKey, visible: boolean) => void;
 };
 
-const VisibilityDetails = ({ columns, setIsColumnVisible }: VisibilityDetailsProps) => {
+const VisibilityDetails = ({ columns, onColumnVisibilityChange }: VisibilityDetailsProps) => {
    return (
-      <fieldset className="column-visibility" style={{ width: "fit-content", maxWidth: "100%", marginLeft: "auto"}}>
+      <fieldset className="mobile-center-visibility" style={{ width: "fit-content", maxWidth: "100%", marginLeft: "auto" }}>
          <legend>Visible Columns</legend>
-         {columns.map((column) => (
+         { columns.map((column) => (
                <label
                   key={column.accessor}
-                  className={column.accessor === "description" ? "description-column" : undefined}
+                  className={column.accessor === "description" ? "description-column-hidden-mobile" : undefined}
                >
                <input
                   type="checkbox"
                   checked={column.visible}
-                  onChange={() => setIsColumnVisible(column.accessor, !column.visible)}
+                  onChange={() => onColumnVisibilityChange(column.accessor, !column.visible)}
                />
                {column.label}
                </label>

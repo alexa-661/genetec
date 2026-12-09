@@ -112,8 +112,8 @@ const Timeline = ({ timelineData, loading, error }: TimelineGridProps) =>
                   date={event.date}
                   details={event.description}
                   eventIndex={index}
-                  onKeyDown={handleOnKeyDown}
-                  onFocus={handleOnFocus}
+                  onKeyDownChange={handleOnKeyDown}
+                  onFocusChange={handleOnFocus}
                   tabIndex={index === eventIndex ? 0 : -1}
                />
             ))}

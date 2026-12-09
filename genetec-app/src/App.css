@@ -68,7 +68,7 @@
   color: #000;
 }
 
-.column-visibility input[type="checkbox"]
+input[type="checkbox"]
 {
   accent-color: var(--accent);
 }
@@ -93,12 +93,12 @@
     justify-content: center;
   }
 
-  .column-visibility
+  .mobile-center-visibility
   {
     margin-right: auto;
   }
 
-  .description-column
+  .description-column-hidden-mobile
   {
     display: none;
   }
