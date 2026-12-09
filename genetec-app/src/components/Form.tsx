@@ -97,7 +97,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
          if (!saved)
          {
             setSubmissionSuccess(false);
-            setWarningMessage("An event with this title and date/time already exists.");
+            setWarningMessage("An event with this title, date/time, and description already exists.");
          }
          else
          {

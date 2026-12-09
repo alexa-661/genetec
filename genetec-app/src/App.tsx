@@ -7,6 +7,41 @@ import Header from "./components/Header";
 
 type SerializedEvent = Omit<EventRecord, "date"> & { date: string };
 
+const insertByDate = (events: EventRecord[], newEvent: EventRecord): EventRecord[] | null =>
+{
+   let lower = 0;
+   let higher = events.length;
+   const eventTime = newEvent.date.getTime();
+
+   while (lower < higher)
+   {
+      const middle = Math.floor((lower + higher) / 2);
+      if (events[middle].date.getTime() <= eventTime)
+      {
+         lower = middle + 1;
+      }
+      else
+      {
+         higher = middle;
+      }
+   }
+
+   const normalizedTitle = newEvent.title.trim().toLocaleLowerCase();
+   const normalizedDescription = newEvent.description.trim().toLocaleLowerCase();
+   for (let index = lower - 1; index >= 0 && events[index].date.getTime() === eventTime; index--)
+   {
+      if (
+         events[index].title.trim().toLocaleLowerCase() === normalizedTitle &&
+         events[index].description.trim().toLocaleLowerCase() === normalizedDescription
+      )
+      {
+         return null;
+      }
+   }
+
+   return [...events.slice(0, lower), newEvent, ...events.slice(lower)];
+}
+
 const App = () =>
 {
    const formDialogRef = useRef<HTMLDialogElement>(null);
@@ -15,8 +50,7 @@ const App = () =>
    const [error, setError] = useState<string | null>(null);
 
    const [activeView, setActiveView] = useState<View>(View.Timeline);
-   const [addedEvents, setAddedEvents] = useState<EventRecord[]>([]);
-   const [initialEvents, setInitialEvents] = useState<EventRecord[]>([]);
+   const [events, setEvents] = useState<EventRecord[]>([]);
    const [formKey, setFormKey] = useState(0);
 
 
@@ -40,7 +74,7 @@ const App = () =>
                ...event,
                date: new Date(event.date)
             }));
-            setInitialEvents(loaded);
+            setEvents(loaded);
             setLoading(false);
          }
          catch (error)
@@ -68,9 +102,8 @@ const App = () =>
 
       return () => controller.abort();
    }, []);
-
-   const events = useMemo(() => addedEvents.length === 0 ? initialEvents : [...initialEvents, ...addedEvents], [addedEvents, initialEvents]);
-   const timelineData = useMemo(() => {
+   
+      const timelineData = useMemo(() => {
       const groups = new Map<string, TimelineDay>();
 
       for (const event of events)
@@ -94,16 +127,12 @@ const App = () =>
 
    const handleOnSave = (newEvent: EventRecord) =>
    {
-      const isDuplicate = events.some((event) =>
-         newEvent.title.trim().toLowerCase() === event.title.trim().toLowerCase() &&
-         newEvent.date.getTime() === event.date.getTime()
-      );
-      
-      if (isDuplicate)
+      const updatedEvents = insertByDate(events, newEvent);
+      if (updatedEvents === null)
       {
          return false;
       }
-      setAddedEvents((prev) => [...prev, newEvent]);
+      setEvents(updatedEvents);
       return true;
    }
 
