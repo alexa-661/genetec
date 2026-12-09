@@ -27,7 +27,7 @@ const Event = ({ ref, title, date, details, eventIndex, tabIndex, onKeyDownChang
                onFocus={() => onFocusChange(eventIndex)}
             >
                <span>{hours}:{minutes}:{seconds} - </span>
-               <span>{title}</span>
+               <span style={{ overflowWrap: "anywhere" }}>{title}</span>
             </summary>
             <p>{details}</p>
           </details>

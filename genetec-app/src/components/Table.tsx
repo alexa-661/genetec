@@ -67,7 +67,11 @@ const Table = ({ data, columns, onSortDataChange, sort, filters, onFilterChange 
                      <td
                         key={column.accessor}
                         className={column.accessor === "description" ? "description-column-hidden-mobile" : undefined}
-                        style={{ padding: "0.5rem 1rem", verticalAlign: "top" }}
+                        style={{
+                           padding: "0.5rem 1rem",
+                           verticalAlign: "top",
+                           overflowWrap: column.accessor === "title" ? "anywhere" : undefined
+                        }}
                      >
                         {value instanceof Date ? value.toLocaleString() : value}
                      </td>
