@@ -7,6 +7,8 @@ type VisibilityDetailsProps =
 };
 
 const VisibilityDetails = ({ columns, onColumnVisibilityChange }: VisibilityDetailsProps) => {
+   const visibleColumnCount = columns.filter((column) => column.visible).length;
+
    return (
       <fieldset className="mobile-center-visibility" style={{ width: "fit-content", maxWidth: "100%", marginLeft: "auto" }}>
          <legend>Visible Columns</legend>
@@ -18,6 +20,7 @@ const VisibilityDetails = ({ columns, onColumnVisibilityChange }: VisibilityDeta
                <input
                   type="checkbox"
                   checked={column.visible}
+                  disabled={column.visible && visibleColumnCount === 1}
                   onChange={() => onColumnVisibilityChange(column.accessor, !column.visible)}
                />
                {column.label}
