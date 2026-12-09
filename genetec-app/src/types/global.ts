@@ -26,13 +26,6 @@ export type SortState = {
    direction: SortDirection;
 } | null;
 
-export type TimelineDay =
-{
-  key: string;
-  date: Date;
-  events: EventRecord[];
-};
-
 export const View =
 {
   Timeline: "timeline",

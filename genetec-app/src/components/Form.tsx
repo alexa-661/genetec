@@ -185,7 +185,7 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
                   { submissionSuccess? "Close" : "Cancel" }
                </button>
                <button type="submit">
-                  Send
+                  Add
                </button>
             </div>
             <div

@@ -6,7 +6,7 @@ import Pagination from "./Pagination";
 import { PAGINATION_SIZES } from "../constants/constants";
 
 type DataGridProps = {
-  data: EventRecord[];
+  events: EventRecord[];
   loading: boolean;
   error: string | null;
 };
@@ -21,7 +21,7 @@ const columnData: Column[] =
 
 const textCollator = new Intl.Collator(undefined, { sensitivity: "base" });
 
-const DataGrid = ({ data, loading, error }: DataGridProps ) =>
+const DataGrid = ({ events, loading, error }: DataGridProps ) =>
 {
    const [columns, setColumns] = useState<Column[]>(columnData);
    const [pageSize, setPageSize] = useState(PAGINATION_SIZES[0]);
@@ -37,19 +37,19 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
    {
       if (filters.title.length === 0 && filters.date.length === 0 && filters.description.length === 0)
       {
-         return data;
+         return events;
       }
 
       const titleFilter = filters.title.trim().toLocaleLowerCase();
       const dateFilter = filters.date.trim().toLocaleLowerCase();
       const descriptionFilter = filters.description.trim().toLocaleLowerCase();
 
-      return data.filter((event) =>
+      return events.filter((event) =>
          (!titleFilter || event.title.toLocaleLowerCase().includes(titleFilter)) &&
          (!dateFilter || event.date.toLocaleString().toLocaleLowerCase().includes(dateFilter)) &&
          (!descriptionFilter || event.description.toLocaleLowerCase().includes(descriptionFilter))
       );
-   }, [data, filters]);
+   }, [events, filters]);
 
    const sortedData = useMemo(() => {
       if (sort === null)
@@ -133,7 +133,7 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
 
    if (loading) return <p role="status">Loading events...</p>;
    if (error) return <p role="alert">{error}</p>;
-   if (data.length === 0) return <p>No events to display.</p>;
+   if (events.length === 0) return <p>No events to display.</p>;
 
    return (
       <>

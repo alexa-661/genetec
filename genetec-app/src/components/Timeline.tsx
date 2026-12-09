@@ -1,35 +1,63 @@
-import { useEffect, useRef, useState } from "react";
-import type { TimelineDay } from "../types/global";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { EventRecord } from "../types/global";
 import Event from "./Event";
 
-type TimelineGridProps = {
-  timelineData: TimelineDay[];
+type TimelineGridProps =
+{
+  events: EventRecord[];
   loading: boolean;
   error: string | null;
 };
 
-const Timeline = ({ timelineData, loading, error }: TimelineGridProps) =>
+export type TimelineDay =
+{
+  key: string;
+  date: Date;
+  events: EventRecord[];
+};
+
+const Timeline = ({ events, loading, error }: TimelineGridProps) =>
 {
    const eventRefs = useRef<(HTMLElement | null)[]>([]);
    const [dayIndex, setDayIndex] = useState(0);
    const [eventIndex, setEventIndex] = useState(0);
    const [announcement, setAnnouncement] = useState('');
 
-   const currentDay = timelineData[dayIndex];
-   const currentEvents = currentDay?.events ?? [];
-   const hasTimelineData = timelineData.length > 0;
+   const timelineData = useMemo(() => {
+      const groups = new Map<string, TimelineDay>();
+
+      for (const event of events)
+      {
+         const key = `${event.date.getFullYear()}-${event.date.getMonth()}-${event.date.getDate()}`;
+         const group = groups.get(key);
+
+         if (group)
+         {
+            group.events.push(event);
+         }
+         else
+         {
+            groups.set(key, { key, date: event.date, events: [event] });
+         }
+      }
+
+         return [...groups.values()];
+   }, [events]);
 
    useEffect(() =>
    {
-      if (hasTimelineData)
+      if (timelineData.length > 0)
       {
          eventRefs.current[0]?.focus();
       }
-   }, [dayIndex, hasTimelineData]);
+   }, [dayIndex, timelineData]);
 
    if (loading) return <p role="status">Loading events...</p>;
    if (error) return <p role="alert">{error}</p>;
    if (timelineData.length === 0) return <p>No events to display.</p>;
+
+   const currentDay = timelineData[dayIndex];
+   const currentEvents = currentDay?.events ?? [];
 
    const handleOnKeyDown = (e: React.KeyboardEvent<HTMLElement>) =>
    {
@@ -66,9 +94,7 @@ const Timeline = ({ timelineData, loading, error }: TimelineGridProps) =>
    const handleOnFocus = (index: number) =>
    {
       setEventIndex(index);
-      setAnnouncement(
-         `${currentDay?.date.toLocaleDateString()}, event ${index + 1} of ${currentEvents.length}: ${currentEvents[index]?.title}`,
-      );
+      setAnnouncement(`${currentDay?.date.toLocaleDateString()}, event ${index + 1} of ${currentEvents.length}: ${currentEvents[index]?.title}`);
    }
 
    const handlePrevButtonClick = () =>

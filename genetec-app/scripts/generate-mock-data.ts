@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { generateMockData } from "../src/utils/datagen.ts";
+import { generateMockData } from "../src/utils/utils.ts";
 
 const output = new URL("../public/mock-events.json", import.meta.url);
 const countArgument = process.argv[2];
