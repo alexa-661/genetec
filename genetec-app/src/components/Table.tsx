@@ -1,4 +1,4 @@
-import { type EventRecord, type ColumnKey, type Column, type SortState }  from "../types/global";
+import { SortDirection, type EventRecord, type ColumnKey, type Column, type SortState }  from "../types/global";
 
 type DataGridProps =
 {
@@ -19,7 +19,7 @@ const Table = ({ data, columns, onSortDataChange, sort, filters, onFilterChange 
             {columns.filter((column) => (column.visible)).map((column) =>
             {
                const isSorted = sort?.accessor === column.accessor;
-               const ariaSort = !isSorted || !sort ? "none" : (sort.direction === "asc" ? "ascending" : "descending");
+               const ariaSort = !isSorted || !sort ? "none" : (sort.direction === SortDirection.Ascending ? "ascending" : "descending");
                return (
                   <th
                      key={column.accessor}
@@ -37,7 +37,7 @@ const Table = ({ data, columns, onSortDataChange, sort, filters, onFilterChange 
                            className="outline-button"
                            onClick={() => onSortDataChange(column.accessor)}
                         >
-                           { isSorted ? `Sort ${sort.direction === "asc" ? "↑" : "↓"}` : "Sort" }
+                           { isSorted ? `Sort ${sort.direction === SortDirection.Ascending ? "↑" : "↓"}` : "Sort" }
                         </button>
                      </div>
                      <label htmlFor={`filter-${column.accessor}`} className="sr-only">

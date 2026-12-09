@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { type Column, type ColumnKey, type EventRecord, type SortState } from "../types/global";
+import { SortDirection, type Column, type ColumnKey, type EventRecord, type SortState } from "../types/global";
 import VisibilityDetails from "./ColumnVisibility";
 import Table from "./Table";
 import Pagination from "./Pagination";
@@ -60,7 +60,7 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
          switch (sort?.accessor)
          {
             case "title":
-               if (sort?.direction === "asc")
+               if (sort?.direction === SortDirection.Ascending)
                {
                   return a.title.localeCompare(b.title);
                }
@@ -69,7 +69,7 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
                   return b.title.localeCompare(a.title);
                }
             case "date":
-               if (sort?.direction === "asc")
+               if (sort?.direction === SortDirection.Ascending)
                {
                   return a.date.getTime() - b.date.getTime();
                }
@@ -78,7 +78,7 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
                   return b.date.getTime() - a.date.getTime();
                }
             case "description":
-               if (sort?.direction === "asc")
+               if (sort?.direction === SortDirection.Ascending)
                {
                   return a.description.localeCompare(b.description);
                }
@@ -119,11 +119,11 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
       setSort((current) => {
          if (current?.accessor === accessor)
          {
-            return { accessor, direction: current.direction === "asc" ? "desc" : "asc" }
+            return { accessor, direction: current.direction === SortDirection.Ascending ? SortDirection.Descending : SortDirection.Ascending }
          }
          else
          {
-            return { accessor, direction: "asc" }
+            return { accessor, direction: SortDirection.Ascending }
          }
       });
       setCurrentPage(1);

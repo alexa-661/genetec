@@ -14,9 +14,16 @@ export type Column = {
   visible: boolean;
 };
 
+export const SortDirection = {
+  Ascending: "asc",
+  Descending: "desc",
+} as const;
+
+export type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
+
 export type SortState = {
    accessor: ColumnKey;
-   direction: "asc" | "desc";
+   direction: SortDirection;
 } | null;
 
 export type TimelineDay =
