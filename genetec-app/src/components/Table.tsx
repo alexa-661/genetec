@@ -70,7 +70,7 @@ const Table = ({ data, columns, onSortDataChange, sort, filters, onFilterChange 
                         style={{
                            padding: "0.5rem 1rem",
                            verticalAlign: "top",
-                           overflowWrap: column.accessor === "title" ? "anywhere" : undefined
+                           overflowWrap: column.accessor === "title" || column.accessor === "description" ? "anywhere" : undefined
                         }}
                      >
                         {value instanceof Date ? value.toLocaleString() : value}

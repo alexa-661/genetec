@@ -29,7 +29,7 @@ const Event = ({ ref, title, date, details, eventIndex, tabIndex, onKeyDownChang
                <span>{hours}:{minutes}:{seconds} - </span>
                <span style={{ overflowWrap: "anywhere" }}>{title}</span>
             </summary>
-            <p>{details}</p>
+            <p style={{ overflowWrap: "anywhere" }}>{details}</p>
           </details>
       </div>
    )
