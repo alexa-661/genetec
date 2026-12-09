@@ -19,6 +19,8 @@ const columnData: Column[] =
   { accessor: "description", label: "Description", visible: true },
 ];
 
+const textCollator = new Intl.Collator(undefined, { sensitivity: "base" });
+
 const DataGrid = ({ data, loading, error }: DataGridProps ) =>
 {
    const [columns, setColumns] = useState<Column[]>(columnData);
@@ -62,11 +64,11 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
             case "title":
                if (sort?.direction === SortDirection.Ascending)
                {
-                  return a.title.localeCompare(b.title);
+                  return textCollator.compare(a.title.trim(), b.title.trim());
                }
                else
                {
-                  return b.title.localeCompare(a.title);
+                  return textCollator.compare(b.title.trim(), a.title.trim());
                }
             case "date":
                if (sort?.direction === SortDirection.Ascending)
@@ -80,11 +82,11 @@ const DataGrid = ({ data, loading, error }: DataGridProps ) =>
             case "description":
                if (sort?.direction === SortDirection.Ascending)
                {
-                  return a.description.localeCompare(b.description);
+                  return textCollator.compare(a.description.trim(), b.description.trim());
                }
                else
                {
-                  return b.description.localeCompare(a.description);
+                  return textCollator.compare(b.description.trim(), a.description.trim());
                }
             default:
                return 0;

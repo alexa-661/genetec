@@ -88,8 +88,8 @@ const Form = ({ onSave, onCancel } : FormGridProps) => {
          const saved = onSave(
             {
                id: faker.string.uuid(),
-               title,
-               description,
+               title: title.trim(),
+               description: description.trim(),
                date: new Date(dateTime)
             }
          );
